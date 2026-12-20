@@ -1,0 +1,53 @@
+group,MAPE_%,n,dimension,model
+10-Wheeler Truck,51.48,44,vehicle_type,B1 Flat PKR/km (current practice)
+6-Wheeler Truck,23.63,64,vehicle_type,B1 Flat PKR/km (current practice)
+Mazda,19.6,73,vehicle_type,B1 Flat PKR/km (current practice)
+Shehzore,40.95,89,vehicle_type,B1 Flat PKR/km (current practice)
+Suzuki Pickup,91.93,68,vehicle_type,B1 Flat PKR/km (current practice)
+Trailer,56.3,33,vehicle_type,B1 Flat PKR/km (current practice)
+10-Wheeler Truck,30.23,44,vehicle_type,B2 Per-vehicle PKR/km rule
+6-Wheeler Truck,20.67,64,vehicle_type,B2 Per-vehicle PKR/km rule
+Mazda,17.58,73,vehicle_type,B2 Per-vehicle PKR/km rule
+Shehzore,19.25,89,vehicle_type,B2 Per-vehicle PKR/km rule
+Suzuki Pickup,14.81,68,vehicle_type,B2 Per-vehicle PKR/km rule
+Trailer,21.03,33,vehicle_type,B2 Per-vehicle PKR/km rule
+10-Wheeler Truck,7.66,44,vehicle_type,Ridge (log target)
+6-Wheeler Truck,7.62,64,vehicle_type,Ridge (log target)
+Mazda,6.85,73,vehicle_type,Ridge (log target)
+Shehzore,6.67,89,vehicle_type,Ridge (log target)
+Suzuki Pickup,5.97,68,vehicle_type,Ridge (log target)
+Trailer,5.41,33,vehicle_type,Ridge (log target)
+10-Wheeler Truck,6.95,44,vehicle_type,Gradient boosting (log target)
+6-Wheeler Truck,7.53,64,vehicle_type,Gradient boosting (log target)
+Mazda,6.2,73,vehicle_type,Gradient boosting (log target)
+Shehzore,6.73,89,vehicle_type,Gradient boosting (log target)
+Suzuki Pickup,5.96,68,vehicle_type,Gradient boosting (log target)
+Trailer,6.19,33,vehicle_type,Gradient boosting (log target)
+<=100 km,48.0,41,distance_band,B1 Flat PKR/km (current practice)
+100-300 km,40.67,186,distance_band,B1 Flat PKR/km (current practice)
+300-600 km,50.39,124,distance_band,B1 Flat PKR/km (current practice)
+>600 km,59.04,20,distance_band,B1 Flat PKR/km (current practice)
+<=100 km,51.75,41,distance_band,B2 Per-vehicle PKR/km rule
+100-300 km,18.1,186,distance_band,B2 Per-vehicle PKR/km rule
+300-600 km,11.9,124,distance_band,B2 Per-vehicle PKR/km rule
+>600 km,19.35,20,distance_band,B2 Per-vehicle PKR/km rule
+<=100 km,9.47,41,distance_band,Ridge (log target)
+100-300 km,6.51,186,distance_band,Ridge (log target)
+300-600 km,6.29,124,distance_band,Ridge (log target)
+>600 km,6.18,20,distance_band,Ridge (log target)
+<=100 km,7.01,41,distance_band,Gradient boosting (log target)
+100-300 km,6.47,186,distance_band,Gradient boosting (log target)
+300-600 km,6.35,124,distance_band,Gradient boosting (log target)
+>600 km,8.53,20,distance_band,Gradient boosting (log target)
+"<=1,000 kg",87.72,77,weight_band,B1 Flat PKR/km (current practice)
+"1,000-5,000 kg",28.53,177,weight_band,B1 Flat PKR/km (current practice)
+">5,000 kg",44.08,117,weight_band,B1 Flat PKR/km (current practice)
+"<=1,000 kg",14.94,77,weight_band,B2 Per-vehicle PKR/km rule
+"1,000-5,000 kg",19.16,177,weight_band,B2 Per-vehicle PKR/km rule
+">5,000 kg",24.0,117,weight_band,B2 Per-vehicle PKR/km rule
+"<=1,000 kg",5.99,77,weight_band,Ridge (log target)
+"1,000-5,000 kg",6.91,177,weight_band,Ridge (log target)
+">5,000 kg",6.99,117,weight_band,Ridge (log target)
+"<=1,000 kg",6.08,77,weight_band,Gradient boosting (log target)
+"1,000-5,000 kg",6.57,177,weight_band,Gradient boosting (log target)
+">5,000 kg",6.98,117,weight_band,Gradient boosting (log target)

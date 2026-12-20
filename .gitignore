@@ -1,0 +1,6 @@
+__pycache__/
+.ipynb_checkpoints/
+*.pyc
+# keep any future raw / private data out of the repository
+data/raw/
+data/private/

@@ -1,0 +1,5 @@
+model,distance_band,vehicle_type,weight_band
+B1 Flat PKR/km (current practice),18.37,72.33,59.19
+B2 Per-vehicle PKR/km rule,39.85,15.42,9.06
+Gradient boosting (log target),2.18,1.57,0.91
+Ridge (log target),3.29,2.25,1.0

@@ -1,0 +1,7 @@
+model,treatment,val_MAPE_%
+Ridge,Keep outliers (chosen),6.83
+Ridge,Cap train fare at 99th percentile,6.83
+Ridge,Drop rows with missing weight,6.89
+GBM,Keep outliers (chosen),6.53
+GBM,Cap train fare at 99th percentile,6.64
+GBM,Drop rows with missing weight,6.69

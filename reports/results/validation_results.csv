@@ -1,0 +1,5 @@
+model,MAPE_%,MdAPE_%,MAE_PKR,RMSE_PKR,R2,Within15_%,Bias_%,fit_s,predict_ms_per_1000_rows,RMSE_reduction_vs_B1_%
+B1 Flat PKR/km (current practice),45.72,40.35,9559.9,13304.85,0.33,20.22,11.64,0.0,0.78,0.0
+B2 Per-vehicle PKR/km rule,19.81,15.74,4039.49,5987.38,0.86,48.25,-10.98,0.0,1.57,55.0
+Ridge (log target),6.75,5.73,1431.03,2161.21,0.98,93.8,-0.2,0.01,20.29,83.76
+Gradient boosting (log target),6.6,5.88,1487.31,2339.14,0.98,93.26,-1.04,0.2,30.76,82.42

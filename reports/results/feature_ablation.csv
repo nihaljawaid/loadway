@@ -1,0 +1,8 @@
+feature set,Ridge val MAPE %,GBM val MAPE %
+"Core: distance, weight, vehicle, logs, weight-missing flag, time trend",7.2,6.63
+Core + cargo_type,7.21,6.69
+Core + hour / weekday / month,7.23,6.78
+Core + origin / destination,7.24,6.71
+Core + distance & weight x vehicle interactions (chosen),6.83,6.53
+Core minus time trend,7.93,7.37
+Core minus weight features,11.46,11.98

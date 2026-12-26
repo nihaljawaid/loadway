@@ -1,0 +1,26 @@
+model,month,split,n,Bias_%,MAPE_%
+Ridge W2 (log),2025-07,Validation,116,1.14,6.57
+Ridge W2 (log),2025-08,Validation,132,-1.09,6.97
+Ridge W2 (log),2025-09,Validation,123,-0.52,6.67
+Ridge W2 (log),2025-10,Test,138,0.18,6.66
+Ridge W2 (log),2025-11,Test,129,-0.92,5.98
+Ridge+ W3 (log),2025-07,Validation,116,0.97,6.01
+Ridge+ W3 (log),2025-08,Validation,132,0.03,6.57
+Ridge+ W3 (log),2025-09,Validation,123,-0.55,6.52
+Ridge+ W3 (log),2025-10,Test,138,0.55,6.16
+Ridge+ W3 (log),2025-11,Test,129,-0.82,5.66
+Random Forest (log),2025-07,Validation,116,-1.74,6.57
+Random Forest (log),2025-08,Validation,132,-2.67,7.48
+Random Forest (log),2025-09,Validation,123,-4.15,7.3
+Random Forest (log),2025-10,Test,138,-3.14,7.2
+Random Forest (log),2025-11,Test,129,-4.11,7.08
+GBM (log),2025-07,Validation,116,1.57,6.83
+GBM (log),2025-08,Validation,132,0.1,6.64
+GBM (log),2025-09,Validation,123,-0.62,6.23
+GBM (log),2025-10,Test,138,-0.16,6.42
+GBM (log),2025-11,Test,129,-2.19,6.26
+Hybrid Ridge+GBM,2025-07,Validation,116,1.07,6.01
+Hybrid Ridge+GBM,2025-08,Validation,132,0.22,6.64
+Hybrid Ridge+GBM,2025-09,Validation,123,-0.55,6.3
+Hybrid Ridge+GBM,2025-10,Test,138,0.55,6.08
+Hybrid Ridge+GBM,2025-11,Test,129,-0.97,5.54

@@ -1,0 +1,6 @@
+model,best_params,cv_MAPE_mean_%,cv_MAPE_std_%,grid_search_s
+Ridge W2 (log),"{""regressor__reg__alpha"": 0.001}",6.54,0.226,1.07
+Ridge+ W3 (log + inv_dist),"{""regressor__reg__alpha"": 0.001}",6.07,0.05,1.49
+Random Forest (log),"{""regressor__reg__max_depth"": null, ""regressor__reg__min_samples_leaf"": 2, ""regressor__reg__n_estimators"": 200}",7.549,0.497,40.63
+GBM (log),"{""regressor__reg__learning_rate"": 0.1, ""regressor__reg__max_depth"": 3, ""regressor__reg__max_iter"": 400, ""regressor__reg__min_samples_leaf"": 20}",7.147,0.653,22.12
+Hybrid Ridge+GBM (log),"{""alpha"": 0.01, ""learning_rate"": 0.03, ""max_depth"": 3, ""min_samples_leaf"": 25}",6.022,0.133,26.37

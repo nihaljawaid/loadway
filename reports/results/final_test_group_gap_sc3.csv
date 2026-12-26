@@ -1,0 +1,8 @@
+model,distance_band,vehicle_type,weight_band,max_gap_pp
+B1 Flat PKR/km,24.23,58.32,48.31,58.32
+B2 Per-vehicle PKR/km,41.46,7.81,2.33,41.46
+GBM (log),4.68,1.73,0.55,4.68
+Hybrid Ridge+GBM,4.48,1.02,0.85,4.48
+Random Forest (log),5.16,3.68,1.72,5.16
+Ridge W2 (log),4.45,2.04,0.77,4.45
+Ridge+ W3 (log),4.17,1.24,0.61,4.17

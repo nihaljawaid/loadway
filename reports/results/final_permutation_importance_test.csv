@@ -1,0 +1,9 @@
+feature,GBM_MAPE_increase_pp,RF_MAPE_increase_pp
+distance_km,50.2,47.79
+weight_kg,44.99,51.7
+vehicle_type,6.67,2.08
+trip_id,0.0,0.0
+destination,0.0,0.0
+origin,0.0,0.0
+date,0.0,0.0
+cargo_type,0.0,0.0

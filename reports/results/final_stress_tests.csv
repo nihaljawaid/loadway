@@ -1,0 +1,9 @@
+scenario,pred_fare_PKR,pct_change_vs_base,guardrail_triggered,guardrail_note
+"Normal 6-Wheeler (300 km, 6,000 kg)",26853.0,0.0,False,Pass
+"Under-declared weight (-25%, 4,500 kg)",24550.0,-8.6,False,Pass
+"Under-declared weight (-50%, 3,000 kg)",22171.0,-17.4,False,Pass
+Missing weight (NaN -> median impute),26097.0,-2.8,False,Pass
+Extreme short distance (5 km),16538.0,-38.4,True,"Distance (5.0 km) extrapolates beyond training range (8-1,500 km)."
+"Extreme long distance (2,500 km)",238241.0,787.2,True,"Distance (2500.0 km) is outside supported range (8-1,500 km)."
+"Overweight cargo (50,000 kg)",193521.0,620.7,True,"Weight (50000.0 kg) exceeds heavy-trailer training max (29,975 kg)."
+Unseen vehicle class ('Rickshaw'),20551.0,-23.5,True,Unseen vehicle class 'Rickshaw' -> falls back to global encoding; flag for manual quote.

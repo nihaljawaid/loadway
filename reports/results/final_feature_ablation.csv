@@ -1,0 +1,10 @@
+feature_set,Ridge_val_MAPE_%,Ridge_val_short_<=100km_%,GBM_val_MAPE_%
+Distance only (H1 check),39.28,37.98,
+Core (no interactions),7.2,10.31,6.64
+Core + cargo_type,7.21,10.36,6.75
+Core + hour/weekday/month,7.23,10.32,6.71
+Core + origin/destination,7.24,10.09,6.71
+Core + vehicle interactions (W2),6.75,9.47,6.58
+Core + interactions + inv_dist (W3),6.38,8.67,6.57
+Core minus time trend,7.93,9.45,7.41
+Core minus weight features,11.45,16.9,11.83

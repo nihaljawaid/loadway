@@ -1,0 +1,17 @@
+{
+  "H1": {
+    "B1_flat_test_MAPE_%": 44.51,
+    "Distance_only_Ridge_test_MAPE_%": 38.48,
+    "Ridge_plus_test_MAPE_%": 5.92,
+    "weight_perm_imp_pp": 44.99,
+    "dist_perm_imp_pp": 50.2
+  },
+  "H2": {
+    "reduction_from_distance_only_to_full_%": 84.6,
+    "cargo_type_val_MAPE_delta_pp": 0.01
+  },
+  "H3": {
+    "selected_model_max_group_gap_pp": 4.17,
+    "sc3_limit_pp": 10.0
+  }
+}

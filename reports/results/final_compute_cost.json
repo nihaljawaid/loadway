@@ -1,0 +1,12 @@
+{
+  "full_pipeline_wall_s": 119.45,
+  "selected_model_fit_s": 0.04,
+  "selected_model_pred_ms_per_1k": 75.66,
+  "assumed_cpu_power_w": 20.0,
+  "assumed_grid_kg_co2_per_kwh": 0.4,
+  "est_full_pipeline_energy_wh": 0.6636,
+  "est_full_pipeline_co2_g": 0.2654,
+  "est_retrain_selected_co2_g": 8.9e-05,
+  "est_1m_predictions_co2_g": 0.1681,
+  "note": "Analytical estimate (laptop TDP 20 W, indicative Pakistan grid factor 0.40 kg CO2e/kWh); hardware power sensors not available."
+}

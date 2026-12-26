@@ -1,0 +1,34 @@
+{
+  "locked_before_test": true,
+  "selected_model": "Ridge+ W3 (log)",
+  "selection_reason": "Pre-registered interpretability rule: prefer Ridge+ W3 unless a black-box model beats it by >= 1.0 pp MAPE. Best black-box on validation was Hybrid Ridge+GBM (6.33% vs Ridge+ W3 6.38%, gap = 0.05 pp < 1.0 pp).",
+  "train_rows": 2362,
+  "val_rows": 371,
+  "test_rows": 267,
+  "seed": 42,
+  "best_params": {
+    "Ridge W2 (log)": {
+      "regressor__reg__alpha": 0.001
+    },
+    "Ridge+ W3 (log + inv_dist)": {
+      "regressor__reg__alpha": 0.001
+    },
+    "Random Forest (log)": {
+      "regressor__reg__max_depth": null,
+      "regressor__reg__min_samples_leaf": 2,
+      "regressor__reg__n_estimators": 200
+    },
+    "GBM (log)": {
+      "regressor__reg__learning_rate": 0.1,
+      "regressor__reg__max_depth": 3,
+      "regressor__reg__max_iter": 400,
+      "regressor__reg__min_samples_leaf": 20
+    },
+    "Hybrid Ridge+GBM (log)": {
+      "alpha": 0.01,
+      "learning_rate": 0.03,
+      "max_depth": 3,
+      "min_samples_leaf": 25
+    }
+  }
+}

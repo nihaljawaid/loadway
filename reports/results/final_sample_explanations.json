@@ -1,0 +1,131 @@
+[
+  {
+    "label": "Short Suzuki Pickup",
+    "trip_id": "LW100898",
+    "date": "2025-10-12",
+    "vehicle_type": "Suzuki Pickup",
+    "distance_km": 8.7,
+    "weight_kg": 880.0,
+    "actual_fare_pkr": 3756.0,
+    "base_typical_fare_pkr": 18831.0,
+    "predicted_fare_pkr": 4643.0,
+    "breakdown": [
+      {
+        "factor": "Distance & route scale",
+        "log_contrib": -1.9371,
+        "multiplier": 0.144,
+        "pct_vs_typical": -85.6
+      },
+      {
+        "factor": "Short-trip minimum charge",
+        "log_contrib": 1.1277,
+        "multiplier": 3.089,
+        "pct_vs_typical": 208.9
+      },
+      {
+        "factor": "Load weight",
+        "log_contrib": -0.1978,
+        "multiplier": 0.821,
+        "pct_vs_typical": -17.9
+      },
+      {
+        "factor": "Vehicle class & slope",
+        "log_contrib": -0.4424,
+        "multiplier": 0.643,
+        "pct_vs_typical": -35.7
+      },
+      {
+        "factor": "Fuel / time trend",
+        "log_contrib": 0.0495,
+        "multiplier": 1.051,
+        "pct_vs_typical": 5.1
+      }
+    ]
+  },
+  {
+    "label": "Mid 6-Wheeler Job",
+    "trip_id": "LW100910",
+    "date": "2025-10-05",
+    "vehicle_type": "6-Wheeler Truck",
+    "distance_km": 210.8,
+    "weight_kg": 5473.0,
+    "actual_fare_pkr": 18389.0,
+    "base_typical_fare_pkr": 18831.0,
+    "predicted_fare_pkr": 20578.0,
+    "breakdown": [
+      {
+        "factor": "Distance & route scale",
+        "log_contrib": -0.0764,
+        "multiplier": 0.926,
+        "pct_vs_typical": -7.4
+      },
+      {
+        "factor": "Short-trip minimum charge",
+        "log_contrib": -0.0259,
+        "multiplier": 0.974,
+        "pct_vs_typical": -2.6
+      },
+      {
+        "factor": "Load weight",
+        "log_contrib": 0.0652,
+        "multiplier": 1.067,
+        "pct_vs_typical": 6.7
+      },
+      {
+        "factor": "Vehicle class & slope",
+        "log_contrib": 0.0773,
+        "multiplier": 1.08,
+        "pct_vs_typical": 8.0
+      },
+      {
+        "factor": "Fuel / time trend",
+        "log_contrib": 0.0485,
+        "multiplier": 1.05,
+        "pct_vs_typical": 5.0
+      }
+    ]
+  },
+  {
+    "label": "Heavy Trailer Haul",
+    "trip_id": "LW102479",
+    "date": "2025-10-02",
+    "vehicle_type": "Trailer",
+    "distance_km": 426.1,
+    "weight_kg": 18996.0,
+    "actual_fare_pkr": 62008.0,
+    "base_typical_fare_pkr": 18831.0,
+    "predicted_fare_pkr": 64753.0,
+    "breakdown": [
+      {
+        "factor": "Distance & route scale",
+        "log_contrib": 0.4067,
+        "multiplier": 1.502,
+        "pct_vs_typical": 50.2
+      },
+      {
+        "factor": "Short-trip minimum charge",
+        "log_contrib": -0.0317,
+        "multiplier": 0.969,
+        "pct_vs_typical": -3.1
+      },
+      {
+        "factor": "Load weight",
+        "log_contrib": 0.4108,
+        "multiplier": 1.508,
+        "pct_vs_typical": 50.8
+      },
+      {
+        "factor": "Vehicle class & slope",
+        "log_contrib": 0.4011,
+        "multiplier": 1.494,
+        "pct_vs_typical": 49.4
+      },
+      {
+        "factor": "Fuel / time trend",
+        "log_contrib": 0.0482,
+        "multiplier": 1.049,
+        "pct_vs_typical": 4.9
+      }
+    ]
+  }
+]

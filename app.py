@@ -1,8 +1,7 @@
-"""LOADWAY — inDrive-Style Freight Marketplace & Fair-Fare Bidding App.
+"""LOADWAY — Enterprise Freight Dispatch & Fair-Fare Bidding Platform.
 
-Uses the exact uploaded LOADWAY orange (#FC8B00) & black (#0D0D0D) branding
-and powers live fair-fare anchoring, ±15% fairness bands, factor breakdowns,
-and input guardrails from the trained Ridge+ W3 model artifact.
+Minimalist black (#0A0A0A) and signature orange (#FC8B00) interface with zero
+emoji icons, powered live by the trained Ridge+ W3 model artifact.
 
 Run:
     streamlit run app.py
@@ -21,16 +20,24 @@ MODEL_PATH = APP_DIR / "models" / "loadway_final_model.joblib"
 ICON_PATH = APP_DIR / "assets" / "loadway_icon.png"
 
 ORANGE = "#FC8B00"
-ORANGE_DARK = "#D97500"
-ORANGE_SOFT = "#FFF3E0"
-BLACK = "#0E0E0E"
-CHARCOAL = "#1A1A1A"
-GREEN = "#16A34A"
-GREEN_BG = "#DCFCE7"
-AMBER = "#B45309"
-AMBER_BG = "#FEF3C7"
-RED = "#DC2626"
-RED_BG = "#FEE2E2"
+ORANGE_HOVER = "#E07B00"
+BLACK = "#0A0A0A"
+SURFACE = "#121212"
+SURFACE_2 = "#181818"
+BORDER = "#262626"
+TEXT = "#F5F5F5"
+MUTED = "#9CA3AF"
+DIM = "#6B7280"
+
+GREEN_TEXT = "#4ADE80"
+GREEN_BG = "rgba(34, 197, 94, 0.14)"
+GREEN_BD = "rgba(34, 197, 94, 0.35)"
+AMBER_TEXT = "#FBBF24"
+AMBER_BG = "rgba(245, 158, 11, 0.14)"
+AMBER_BD = "rgba(245, 158, 11, 0.35)"
+RED_TEXT = "#F87171"
+RED_BG = "rgba(239, 68, 68, 0.14)"
+RED_BD = "rgba(239, 68, 68, 0.35)"
 
 CITIES = [
     "Lahore", "Islamabad", "Rawalpindi", "Karachi", "Faisalabad",
@@ -43,25 +50,25 @@ CARGO_TYPES = [
 ]
 
 VEHICLE_META = {
-    "Suzuki Pickup":     {"cap": "Up to 1,000 kg",  "short": "Pickup",     "icon": "🛻", "default_wt": 700},
-    "Shehzore":          {"cap": "Up to 3,000 kg",  "short": "Shehzore",   "icon": "🚐", "default_wt": 1800},
-    "Mazda":             {"cap": "Up to 5,000 kg",  "short": "Mazda",      "icon": "🚚", "default_wt": 3200},
-    "6-Wheeler Truck":   {"cap": "Up to 10,000 kg", "short": "6-Wheeler",  "icon": "🚛", "default_wt": 6000},
-    "10-Wheeler Truck":  {"cap": "Up to 20,000 kg", "short": "10-Wheeler", "icon": "🚛", "default_wt": 12000},
-    "Trailer":           {"cap": "Up to 30,000 kg", "short": "Trailer",    "icon": "🚜", "default_wt": 20000},
+    "Suzuki Pickup":     {"cap": "1,000 kg max",  "short": "Pickup",     "default_wt": 700},
+    "Shehzore":          {"cap": "3,000 kg max",  "short": "Shehzore",   "default_wt": 1800},
+    "Mazda":             {"cap": "5,000 kg max",  "short": "Mazda",      "default_wt": 3200},
+    "6-Wheeler Truck":   {"cap": "10,000 kg max", "short": "6-Wheeler",  "default_wt": 6000},
+    "10-Wheeler Truck":  {"cap": "20,000 kg max", "short": "10-Wheeler", "default_wt": 12000},
+    "Trailer":           {"cap": "30,000 kg max", "short": "Trailer",    "default_wt": 20000},
 }
 
 DRIVER_POOL = [
-    {"name": "Muhammad Usman",  "rating": 4.9, "trips": 312, "eta": 8,  "plate": "LEA-4821", "truck_note": "Clean flatbed · Rope & tarp"},
-    {"name": "Tariq Mahmood",   "rating": 4.8, "trips": 247, "eta": 11, "plate": "ISB-9104", "truck_note": "Covered body · GPS tracked"},
-    {"name": "Imran Qureshi",   "rating": 4.7, "trips": 189, "eta": 14, "plate": "RWP-3357", "truck_note": "Heavy straps · Experienced crew"},
-    {"name": "Bilal Ahmed",     "rating": 4.9, "trips": 428, "eta": 6,  "plate": "FSD-7742", "truck_note": "Fast highway run · Insured"},
+    {"name": "Muhammad Usman", "rating": "4.9", "trips": 312, "eta": 8,  "plate": "LEA-4821", "note": "Flatbed body, tarp & straps"},
+    {"name": "Tariq Mahmood",  "rating": "4.8", "trips": 247, "eta": 11, "plate": "ISB-9104", "note": "Covered container, GPS tracked"},
+    {"name": "Imran Qureshi",  "rating": "4.7", "trips": 189, "eta": 14, "plate": "RWP-3357", "note": "Heavy lashing, experienced crew"},
+    {"name": "Bilal Ahmed",    "rating": "4.9", "trips": 428, "eta": 6,  "plate": "FSD-7742", "note": "Express highway dispatch"},
 ]
 
 st.set_page_config(
-    page_title="LOADWAY — Offer Your Freight Fare",
-    page_icon=str(ICON_PATH) if ICON_PATH.exists() else "🚚",
-    layout="centered",
+    page_title="LOADWAY — Freight Fair-Fare Platform",
+    page_icon=str(ICON_PATH) if ICON_PATH.exists() else None,
+    layout="wide",
     initial_sidebar_state="collapsed",
 )
 
@@ -84,24 +91,16 @@ def round_pkr(val: float, step: int = 100) -> int:
 def fare_status(offer: float, fair: float):
     diff_pct = (offer - fair) / fair * 100.0
     if diff_pct < -15.0:
-        return "Very Low", RED, RED_BG, "Drivers likely to counter higher", diff_pct
+        return "BELOW RANGE", RED_TEXT, RED_BG, RED_BD, "Drivers are likely to counter higher", diff_pct
     if diff_pct < -5.0:
-        return "Below Fair", AMBER, AMBER_BG, "Slightly below AI estimate — may wait longer", diff_pct
+        return "SLIGHTLY LOW", AMBER_TEXT, AMBER_BG, AMBER_BD, "Below estimate; response may be slower", diff_pct
     if diff_pct <= 15.0:
-        return "Fair Offer", GREEN, GREEN_BG, "Inside ±15% fairness zone — fast acceptance", diff_pct
-    return "Generous", GREEN, GREEN_BG, "Above AI fair fare — instant driver matches", diff_pct
+        return "FAIR OFFER", GREEN_TEXT, GREEN_BG, GREEN_BD, "Within recommended 15% market band", diff_pct
+    return "ABOVE ESTIMATE", GREEN_TEXT, GREEN_BG, GREEN_BD, "Strong incentive for rapid dispatch", diff_pct
 
 
 def generate_driver_offers(customer_offer: int, fair_fare: int, seed_val: int):
     rng = random.Random(seed_val)
-    # Mix of exact match, slight counter, and competitive undercut (classic inDrive feed)
-    targets = [
-        round_pkr(customer_offer),                                        # accepts customer's bid
-        round_pkr(max(customer_offer, fair_fare * rng.uniform(0.98, 1.03))),
-        round_pkr(max(customer_offer * 1.04, fair_fare * rng.uniform(1.04, 1.09))),
-        round_pkr(max(customer_offer * 1.08, fair_fare * rng.uniform(1.10, 1.16))),
-    ]
-    # Ensure variety when customer already bids high
     if customer_offer > fair_fare * 1.12:
         targets = [
             round_pkr(fair_fare * 0.99),
@@ -109,287 +108,434 @@ def generate_driver_offers(customer_offer: int, fair_fare: int, seed_val: int):
             round_pkr(fair_fare * 1.04),
             round_pkr(customer_offer * 1.03),
         ]
-    offers = []
-    for i, (drv, bid) in enumerate(zip(DRIVER_POOL, targets)):
-        offers.append({
+    else:
+        targets = [
+            round_pkr(customer_offer),
+            round_pkr(max(customer_offer, fair_fare * rng.uniform(0.98, 1.03))),
+            round_pkr(max(customer_offer * 1.04, fair_fare * rng.uniform(1.04, 1.09))),
+            round_pkr(max(customer_offer * 1.08, fair_fare * rng.uniform(1.10, 1.16))),
+        ]
+    return [
+        {
             "id": f"DRV-{i+1}",
             "name": drv["name"],
             "rating": drv["rating"],
             "trips": drv["trips"],
             "eta": drv["eta"],
             "plate": drv["plate"],
-            "truck_note": drv["truck_note"],
+            "note": drv["note"],
             "fare": int(bid),
-            "status": "pending",   # pending | accepted | declined
+            "status": "pending",
             "source": "sim",
-        })
-    return offers
+        }
+        for i, (drv, bid) in enumerate(zip(DRIVER_POOL, targets))
+    ]
 
 
 # ------------------------------------------------------------------
-# Custom inDrive-inspired LOADWAY DARK Theme (#0A0A0A Black + #FC8B00 Orange)
+# Executive Black & Orange CSS — Clean Typography, Zero Emojis
 # ------------------------------------------------------------------
 st.markdown(f"""
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
   html, body, [class*="css"] {{
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    color: #F5F5F5;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: {TEXT};
   }}
   .stApp {{
-    background: radial-gradient(circle at 50% -10%, rgba(252,139,0,0.16) 0%, #0A0A0A 42%, #050505 100%);
+    background-color: {BLACK};
   }}
   .block-container {{
-    max-width: 780px;
-    padding-top: 1.0rem;
-    padding-bottom: 2.5rem;
+    max-width: 1120px;
+    padding-top: 1.4rem;
+    padding-bottom: 3rem;
   }}
+
+  /* Hide Streamlit chrome */
+  #MainMenu, footer, header {{ visibility: hidden; height: 0; }}
+
+  /* Typography */
   h1, h2, h3, h4, h5, h6 {{
     color: #FFFFFF !important;
+    letter-spacing: -0.02em;
   }}
-  label, .stCheckbox label p, div[data-testid="stWidgetLabel"] p {{
-    color: #E5E7EB !important;
+  label, div[data-testid="stWidgetLabel"] p, .stCheckbox label p {{
+    color: #D4D4D8 !important;
+    font-size: 0.78rem !important;
     font-weight: 600 !important;
+    letter-spacing: 0.01em;
   }}
-  /* Top Brand Bar */
-  .lw-topbar {{
-    background: linear-gradient(135deg, {ORANGE} 0%, #FF9F1C 100%);
-    border-radius: 18px;
-    padding: 14px 20px;
+  .lw-kicker {{
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: {ORANGE};
+    margin: 0 0 6px 0;
+  }}
+  .lw-sec-title {{
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin: 0 0 10px 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid {BORDER};
+  }}
+
+  /* Minimalist Top Header */
+  .lw-header {{
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 10px 30px rgba(252, 139, 0, 0.35);
-    margin-bottom: 14px;
-    border: 1px solid #FFB347;
+    padding: 14px 20px;
+    background: {SURFACE};
+    border: 1px solid {BORDER};
+    border-left: 4px solid {ORANGE};
+    border-radius: 12px;
+    margin-bottom: 20px;
   }}
   .lw-brand {{
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }}
-  .lw-logo-img {{
-    width: 52px;
-    height: 52px;
-    border-radius: 12px;
-    border: 2.5px solid {BLACK};
-    box-shadow: 0 4px 12px rgba(0,0,0,0.30);
+  .lw-logo {{
+    width: 44px;
+    height: 44px;
+    border-radius: 8px;
+    display: block;
   }}
   .lw-wordmark {{
-    font-size: 1.60rem;
-    font-weight: 900;
-    color: #080808;
-    letter-spacing: -0.6px;
+    font-size: 1.32rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #FFFFFF;
     line-height: 1.05;
   }}
-  .lw-tagline {{
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #1F1200;
+  .lw-subtitle {{
+    font-size: 0.76rem;
+    color: {MUTED};
     margin-top: 2px;
+    font-weight: 500;
   }}
-  .lw-badge {{
-    background: #0A0A0A;
+  .lw-header-right {{
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }}
+  .lw-stat {{
+    text-align: right;
+  }}
+  .lw-stat-label {{
+    font-size: 0.65rem;
+    color: {DIM};
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+  }}
+  .lw-stat-val {{
+    font-size: 0.86rem;
+    color: #FFFFFF;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }}
+  .lw-stat-val.accent {{
     color: {ORANGE};
-    font-size: 0.72rem;
-    font-weight: 800;
-    padding: 7px 12px;
-    border-radius: 999px;
-    letter-spacing: 0.2px;
-    white-space: nowrap;
-    border: 1px solid #2A2A2A;
+  }}
+  .lw-vdiv {{
+    width: 1px;
+    height: 28px;
+    background: {BORDER};
   }}
 
-  /* Dark Cards */
-  .lw-card {{
-    background: #141414;
-    border-radius: 16px;
-    padding: 16px 18px;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
-    border: 1px solid #2A2A2A;
-    margin-bottom: 12px;
-    color: #F5F5F5;
+  /* Cards */
+  .lw-panel {{
+    background: {SURFACE};
+    border: 1px solid {BORDER};
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
   }}
+
+  /* Route Summary Bar */
   .lw-route {{
-    display: flex;
+    background: {SURFACE_2};
+    border: 1px solid {BORDER};
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr auto;
     align-items: center;
     gap: 14px;
-    padding: 12px 16px;
-    background: #141414;
-    border-radius: 14px;
-    border: 1px solid #2B2B2B;
-    margin-bottom: 10px;
+    margin-bottom: 14px;
   }}
-  .lw-dots {{
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 3px;
+  .lw-city-lbl {{
+    font-size: 0.63rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: {DIM};
   }}
-  .lw-dot-o {{ width: 12px; height: 12px; border-radius: 50%; background: {ORANGE}; border: 2px solid #FFFFFF; }}
-  .lw-dot-line {{ width: 2px; height: 22px; background: repeating-linear-gradient(to bottom, {ORANGE} 0 4px, transparent 4px 7px); }}
-  .lw-dot-b {{ width: 12px; height: 12px; border-radius: 3px; background: #FFFFFF; border: 2px solid {ORANGE}; }}
-  .lw-route-cities {{ flex: 1; display: flex; flex-direction: column; gap: 10px; }}
-  .lw-city-row {{ display: flex; justify-content: space-between; align-items: center; }}
-  .lw-city-lbl {{ font-size: 0.67rem; color: {ORANGE}; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; }}
-  .lw-city-name {{ font-size: 0.98rem; font-weight: 800; color: #FFFFFF; }}
-  .lw-dist-pill {{
-    background: {ORANGE};
-    color: #080808;
-    font-size: 0.80rem;
-    font-weight: 900;
-    padding: 7px 13px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }}
-
-  /* AI Fair Fare Hero Box */
-  .lw-fair-box {{
-    background: linear-gradient(145deg, #161616 0%, #0D0D0D 100%);
+  .lw-city-val {{
+    font-size: 0.98rem;
+    font-weight: 700;
     color: #FFFFFF;
-    border-radius: 16px;
-    padding: 18px 20px;
-    margin: 8px 0 14px 0;
-    border: 1.5px solid {ORANGE};
-    box-shadow: 0 8px 28px rgba(252, 139, 0, 0.14);
+    margin-top: 2px;
   }}
-  .lw-fair-top {{
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }}
-  .lw-fair-title {{ font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.7px; color: {ORANGE}; font-weight: 800; }}
-  .lw-fair-price {{ font-size: 2.15rem; font-weight: 900; color: #FFFFFF; line-height: 1.1; }}
-  .lw-fair-sub {{ font-size: 0.80rem; color: #D1D5DB; margin-top: 2px; }}
-  .lw-pill {{
-    display: inline-block;
-    padding: 4px 11px;
-    border-radius: 999px;
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.2px;
-  }}
-
-  /* Fairness Bar Gauge */
-  .lw-gauge-wrap {{ margin-top: 14px; }}
-  .lw-gauge-track {{
-    position: relative;
-    height: 10px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #EF4444 0%, #F59E0B 24%, #22C55E 32%, #22C55E 68%, {ORANGE} 100%);
-  }}
-  .lw-gauge-pin {{
-    position: absolute;
-    top: -5px;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
+  .lw-route-arrow {{
+    width: 44px;
+    height: 1px;
     background: {ORANGE};
-    border: 3px solid #0A0A0A;
-    box-shadow: 0 0 0 2px #FFFFFF, 0 2px 8px rgba(0,0,0,0.65);
-    transform: translateX(-50%);
+    position: relative;
   }}
-  .lw-gauge-labels {{
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.69rem;
-    color: #A3A3A3;
-    margin-top: 6px;
+  .lw-route-arrow::after {{
+    content: "";
+    position: absolute;
+    right: 0;
+    top: -3px;
+    width: 6px;
+    height: 6px;
+    border-top: 1.5px solid {ORANGE};
+    border-right: 1.5px solid {ORANGE};
+    transform: rotate(45deg);
+  }}
+  .lw-metric-chip {{
+    text-align: right;
+    padding-left: 14px;
+    border-left: 1px solid {BORDER};
   }}
 
-  /* Driver Bid Cards */
-  .lw-driver-card {{
-    background: #141414;
-    border-radius: 16px;
-    padding: 15px 17px;
-    border: 1.5px solid #2A2A2A;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.45);
-    margin-bottom: 6px;
+  /* Fair Fare Anchor Panel */
+  .lw-estimate {{
+    background: {SURFACE};
+    border: 1px solid {BORDER};
+    border-top: 3px solid {ORANGE};
+    border-radius: 12px;
+    padding: 20px 22px;
+    margin-bottom: 14px;
   }}
-  .lw-driver-card.custom {{
-    border-color: {ORANGE};
-    background: #1C1306;
-    box-shadow: 0 4px 18px rgba(252,139,0,0.22);
-  }}
-  .lw-drv-top {{
+  .lw-est-grid {{
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
     gap: 12px;
+    flex-wrap: wrap;
   }}
-  .lw-avatar {{
-    width: 46px; height: 46px; border-radius: 50%;
-    background: #1F1406; color: {ORANGE};
-    border: 2px solid {ORANGE};
-    display: flex; align-items: center; justify-content: center;
-    font-weight: 900; font-size: 1rem; flex-shrink: 0;
-  }}
-  .lw-drv-info {{ flex: 1; }}
-  .lw-drv-name {{ font-weight: 800; font-size: 0.99rem; color: #FFFFFF; }}
-  .lw-drv-meta {{ font-size: 0.76rem; color: #A3A3A3; margin-top: 2px; }}
-  .lw-drv-fare {{ text-align: right; }}
-  .lw-drv-price {{ font-size: 1.42rem; font-weight: 900; color: {ORANGE}; line-height: 1.05; }}
-  .lw-drv-eta {{ font-size: 0.74rem; color: #D4D4D4; font-weight: 600; margin-top: 3px; }}
-
-  /* Confirmed Ride Receipt */
-  .lw-confirmed {{
-    background: linear-gradient(135deg, #1A1205 0%, #0D0D0D 100%);
+  .lw-est-price {{
+    font-size: 2.35rem;
+    font-weight: 800;
     color: #FFFFFF;
-    border-radius: 18px;
-    padding: 20px 22px;
-    border: 2px solid {ORANGE};
-    box-shadow: 0 10px 32px rgba(252,139,0,0.24);
-    margin-bottom: 12px;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
   }}
-  .lw-code {{
-    display: inline-block;
-    background: {ORANGE};
-    color: #080808;
-    font-weight: 900;
+  .lw-est-cur {{
     font-size: 1.05rem;
-    padding: 5px 15px;
-    border-radius: 9px;
-    letter-spacing: 1px;
+    font-weight: 600;
+    color: {ORANGE};
+    margin-right: 6px;
+    letter-spacing: 0.04em;
+  }}
+  .lw-est-sub {{
+    font-size: 0.80rem;
+    color: {MUTED};
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+  }}
+  .lw-est-sub b {{
+    color: #E5E7EB;
+    font-weight: 600;
+  }}
+  .lw-tag {{
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
   }}
 
-  /* Buttons */
+  /* Precision Linear Gauge */
+  .lw-gauge {{
+    margin-top: 18px;
+  }}
+  .lw-gauge-track {{
+    position: relative;
+    height: 6px;
+    border-radius: 3px;
+    background: #232323;
+    overflow: visible;
+  }}
+  .lw-gauge-band {{
+    position: absolute;
+    left: 27%;
+    width: 46%;
+    height: 6px;
+    background: rgba(252, 139, 0, 0.32);
+    border-left: 1px solid {ORANGE};
+    border-right: 1px solid {ORANGE};
+  }}
+  .lw-gauge-center {{
+    position: absolute;
+    left: 50%;
+    top: -3px;
+    width: 2px;
+    height: 12px;
+    background: #FFFFFF;
+    transform: translateX(-50%);
+  }}
+  .lw-gauge-marker {{
+    position: absolute;
+    top: -5px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: {ORANGE};
+    border: 2.5px solid {BLACK};
+    box-shadow: 0 0 0 1.5px {ORANGE};
+    transform: translateX(-50%);
+  }}
+  .lw-gauge-axis {{
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    color: {DIM};
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+  }}
+
+  /* Driver Bid Card */
+  .lw-bid {{
+    background: {SURFACE};
+    border: 1px solid {BORDER};
+    border-radius: 10px;
+    padding: 15px 18px;
+    margin-top: 10px;
+    margin-bottom: 6px;
+  }}
+  .lw-bid.live {{
+    border-color: {ORANGE};
+    background: #17120A;
+  }}
+  .lw-bid-row {{
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }}
+  .lw-bid-left {{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+  }}
+  .lw-initials {{
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    background: #1F1F1F;
+    border: 1px solid #333333;
+    color: {ORANGE};
+    font-weight: 800;
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    letter-spacing: 0.04em;
+  }}
+  .lw-bid.live .lw-initials {{
+    background: rgba(252,139,0,0.16);
+    border-color: {ORANGE};
+  }}
+  .lw-drv-name {{
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: #FFFFFF;
+  }}
+  .lw-drv-sub {{
+    font-size: 0.74rem;
+    color: {MUTED};
+    margin-top: 2px;
+  }}
+  .lw-bid-right {{
+    text-align: right;
+  }}
+  .lw-bid-price {{
+    font-size: 1.28rem;
+    font-weight: 800;
+    color: #FFFFFF;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+  }}
+  .lw-bid-eta {{
+    font-size: 0.72rem;
+    color: {MUTED};
+    margin-top: 2px;
+  }}
+
+  /* Confirmed Receipt */
+  .lw-receipt {{
+    background: {SURFACE};
+    border: 1px solid {ORANGE};
+    border-left: 4px solid {ORANGE};
+    border-radius: 12px;
+    padding: 22px 24px;
+    margin-bottom: 14px;
+  }}
+  .lw-ref {{
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: {ORANGE};
+    color: {BLACK};
+    font-weight: 800;
+    font-size: 0.96rem;
+    padding: 6px 14px;
+    border-radius: 6px;
+    letter-spacing: 0.08em;
+    display: inline-block;
+  }}
+
+  /* Native Controls */
   div.stButton > button[kind="primary"] {{
-    background: linear-gradient(135deg, {ORANGE} 0%, #FF9F1C 100%) !important;
+    background-color: {ORANGE} !important;
     color: #080808 !important;
-    border: 1.5px solid #FFB347 !important;
-    border-radius: 12px !important;
-    font-weight: 800 !important;
-    padding: 0.55rem 1rem !important;
-    box-shadow: 0 4px 14px rgba(252,139,0,0.25);
+    border: 1px solid {ORANGE} !important;
+    border-radius: 8px !important;
+    font-weight: 700 !important;
+    font-size: 0.84rem !important;
+    padding: 0.48rem 0.9rem !important;
+    letter-spacing: 0.01em;
   }}
   div.stButton > button[kind="primary"]:hover {{
-    background: #FFA726 !important;
+    background-color: {ORANGE_HOVER} !important;
+    border-color: {ORANGE_HOVER} !important;
     color: #000000 !important;
-    border-color: #FFFFFF !important;
   }}
   div.stButton > button[kind="secondary"] {{
-    background-color: #171717 !important;
-    color: #F5F5F5 !important;
-    border: 1.2px solid #303030 !important;
-    border-radius: 12px !important;
-    font-weight: 700 !important;
+    background-color: {SURFACE_2} !important;
+    color: #E5E7EB !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    font-size: 0.80rem !important;
+    padding: 0.45rem 0.7rem !important;
   }}
   div.stButton > button[kind="secondary"]:hover {{
     border-color: {ORANGE} !important;
-    background-color: #241706 !important;
-    color: {ORANGE} !important;
+    color: #FFFFFF !important;
+    background-color: #1F170A !important;
   }}
 
-  /* Inputs & Selectboxes */
+  /* Inputs */
   div[data-baseweb="select"] > div,
   div[data-baseweb="input"] > div {{
-    background-color: #161616 !important;
+    background-color: {SURFACE_2} !important;
     border-color: #303030 !important;
+    border-radius: 8px !important;
     color: #FFFFFF !important;
-    border-radius: 10px !important;
   }}
   div[data-baseweb="select"] > div:focus-within,
   div[data-baseweb="input"] > div:focus-within {{
@@ -400,41 +546,46 @@ st.markdown(f"""
     color: #FFFFFF !important;
   }}
 
-  /* Mode Switch Tabs */
+  /* Segmented Role Switch */
   div[data-testid="stRadio"] > div {{
-    background: #161616;
-    border: 1px solid #2C2C2C;
-    padding: 5px;
-    border-radius: 999px;
+    background: {SURFACE};
+    border: 1px solid {BORDER};
+    padding: 4px;
+    border-radius: 8px;
     display: inline-flex;
-    gap: 6px;
+    gap: 4px;
+    margin-bottom: 10px;
   }}
   div[data-testid="stRadio"] label p {{
     color: #F5F5F5 !important;
-    font-weight: 700 !important;
+    font-weight: 600 !important;
+    font-size: 0.84rem !important;
   }}
 
-  /* Expander */
+  /* Expander & Footer */
   div[data-testid="stExpander"] {{
-    background: #121212 !important;
-    border: 1px solid #2C2C2C !important;
-    border-radius: 14px !important;
+    background: {SURFACE} !important;
+    border: 1px solid {BORDER} !important;
+    border-radius: 10px !important;
+    margin-top: 8px;
   }}
   div[data-testid="stExpander"] summary p {{
-    color: {ORANGE} !important;
-    font-weight: 800 !important;
+    color: #E5E7EB !important;
+    font-weight: 600 !important;
+    font-size: 0.85rem !important;
   }}
-
   .lw-footer {{
-    text-align: center;
-    font-size: 0.72rem;
-    color: #888888;
-    margin-top: 16px;
+    margin-top: 22px;
     padding-top: 12px;
-    border-top: 1px solid #262626;
+    border-top: 1px solid {BORDER};
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.72rem;
+    color: {DIM};
   }}
   .lw-footer b {{ color: {ORANGE}; }}
-  #MainMenu, footer {{ visibility: hidden; }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -447,405 +598,421 @@ if not MODEL_PATH.exists():
 
 art = load_artifact()
 logo_b64 = img_to_b64(ICON_PATH)
-logo_tag = f'<img class="lw-logo-img" src="data:image/png;base64,{logo_b64}" alt="LOADWAY">' if logo_b64 else ""
+logo_img = f'<img class="lw-logo" src="data:image/png;base64,{logo_b64}" alt="LOADWAY">' if logo_b64 else ""
 
 # ------------------------------------------------------------------
-# Session State Initialization
+# Session State
 # ------------------------------------------------------------------
-if "vehicle" not in st.session_state:
-    st.session_state.vehicle = "6-Wheeler Truck"
-if "offer_fare" not in st.session_state:
-    st.session_state.offer_fare = None
-if "last_sig" not in st.session_state:
-    st.session_state.last_sig = None
-if "offers" not in st.session_state:
-    st.session_state.offers = []
-if "request_posted" not in st.session_state:
-    st.session_state.request_posted = False
-if "accepted_offer" not in st.session_state:
-    st.session_state.accepted_offer = None
-if "bid_round" not in st.session_state:
-    st.session_state.bid_round = 1
-if "counter_target" not in st.session_state:
-    st.session_state.counter_target = None
+defaults = {
+    "vehicle": "6-Wheeler Truck",
+    "offer_fare": None,
+    "last_sig": None,
+    "offers": [],
+    "request_posted": False,
+    "accepted_offer": None,
+    "bid_round": 1,
+    "counter_target": None,
+    "drv_bid": None,
+}
+for k, v in defaults.items():
+    if k not in st.session_state:
+        st.session_state[k] = v
 
 # ------------------------------------------------------------------
-# Top Branded LOADWAY Header
+# Top Brand Header
 # ------------------------------------------------------------------
 st.markdown(f"""
-<div class="lw-topbar">
+<div class="lw-header">
   <div class="lw-brand">
-    {logo_tag}
+    {logo_img}
     <div>
       <div class="lw-wordmark">LOADWAY</div>
-      <div class="lw-tagline">Name your fare · Freight bidding powered by AI</div>
+      <div class="lw-subtitle">Freight Marketplace &amp; Fair-Fare Dispatch</div>
     </div>
   </div>
-  <div class="lw-badge">⚡ {art['model_name']} · {art['test_mape_pct']:.2f}% MAPE</div>
+  <div class="lw-header-right">
+    <div class="lw-stat">
+      <div class="lw-stat-label">Pricing Model</div>
+      <div class="lw-stat-val">{art['model_name']}</div>
+    </div>
+    <div class="lw-vdiv"></div>
+    <div class="lw-stat">
+      <div class="lw-stat-label">Test MAPE</div>
+      <div class="lw-stat-val accent">{art['test_mape_pct']:.2f}%</div>
+    </div>
+    <div class="lw-vdiv"></div>
+    <div class="lw-stat">
+      <div class="lw-stat-label">Status</div>
+      <div class="lw-stat-val">Active</div>
+    </div>
+  </div>
 </div>
 """, unsafe_allow_html=True)
 
-# Mode switcher (Customer vs Driver — classic inDrive two-sided experience)
-mode = st.radio(
-    "Switch view",
-    ["📦  Shipper — Offer Fare & Pick Driver", "🚛  Driver — View Request & Send Fare"],
+role = st.radio(
+    "Workspace mode",
+    ["Shipper Console", "Driver Console"],
     horizontal=True,
     label_visibility="collapsed",
 )
-is_driver_mode = mode.startswith("🚛")
+is_driver = (role == "Driver Console")
 
 # ------------------------------------------------------------------
-# Shared Booking Form (Collapsible when browsing offers)
+# Two-Column Professional Dashboard Layout
 # ------------------------------------------------------------------
-if not is_driver_mode:
-    st.markdown("##### 1. Select vehicle")
-    vcols = st.columns(6, gap="small")
-    for col, vname in zip(vcols, art["known_vehicles"]):
-        meta = VEHICLE_META[vname]
-        active = (st.session_state.vehicle == vname)
-        with col:
-            if st.button(
-                f"{meta['icon']}\n{meta['short']}",
-                key=f"veh_{vname}",
-                type="primary" if active else "secondary",
-                use_container_width=True,
-            ):
-                st.session_state.vehicle = vname
-                st.session_state.accepted_offer = None
-                st.rerun()
+left_col, right_col = st.columns([1.08, 1.0], gap="large")
 
-    st.markdown("##### 2. Route & cargo details")
-    c1, c2, c3 = st.columns([1.2, 1.2, 1.0])
-    with c1:
-        pickup = st.selectbox("Pickup city", CITIES, index=0, key="pickup_city")
-    with c2:
-        drop_idx = 1 if pickup != "Islamabad" else 0
-        dropoff = st.selectbox("Drop-off city", CITIES, index=drop_idx, key="dropoff_city")
-    with c3:
-        distance = st.number_input("Distance (km)", min_value=1.0, max_value=3000.0, value=300.0, step=10.0, key="dist_km")
+with left_col:
+    if not is_driver:
+        st.markdown('<div class="lw-kicker">Step 01</div><div class="lw-sec-title">Select Vehicle Class</div>', unsafe_allow_html=True)
+        vrow1 = st.columns(3, gap="small")
+        vrow2 = st.columns(3, gap="small")
+        for col, vname in zip(vrow1 + vrow2, art["known_vehicles"]):
+            meta = VEHICLE_META[vname]
+            is_sel = (st.session_state.vehicle == vname)
+            with col:
+                if st.button(
+                    f"{meta['short']}  |  {meta['cap'].replace(' max', '')}",
+                    key=f"veh_{vname}",
+                    type="primary" if is_sel else "secondary",
+                    width="stretch",
+                ):
+                    st.session_state.vehicle = vname
+                    st.session_state.accepted_offer = None
+                    st.rerun()
 
-    c4, c5, c6 = st.columns([1.3, 1.2, 1.0])
-    with c4:
-        default_wt = VEHICLE_META[st.session_state.vehicle]["default_wt"]
-        unknown_wt = st.checkbox("Weight unknown (auto-impute)", value=False, key="unk_wt")
-        weight = st.number_input(
-            f"Weight (kg) — {VEHICLE_META[st.session_state.vehicle]['cap']}",
-            min_value=50.0, max_value=60000.0, value=float(default_wt),
-            step=100.0, disabled=unknown_wt, key="wt_kg",
-        )
-    with c5:
-        cargo = st.selectbox("Cargo type (info only)", CARGO_TYPES, index=0, key="cargo_type")
-    with c6:
-        bdate = st.date_input("Booking date", value=pd.Timestamp("2025-11-15").date(), key="b_date")
-else:
-    pickup = st.session_state.get("pickup_city", "Lahore")
-    dropoff = st.session_state.get("dropoff_city", "Islamabad")
-    distance = float(st.session_state.get("dist_km", 300.0))
-    unknown_wt = bool(st.session_state.get("unk_wt", False))
-    weight = float(st.session_state.get("wt_kg", VEHICLE_META[st.session_state.vehicle]["default_wt"]))
-    cargo = st.session_state.get("cargo_type", "General Goods")
-    bdate = st.session_state.get("b_date", pd.Timestamp("2025-11-15").date())
+        st.write("")
+        st.markdown('<div class="lw-kicker">Step 02</div><div class="lw-sec-title">Shipment &amp; Route Specification</div>', unsafe_allow_html=True)
+        c1, c2 = st.columns(2, gap="small")
+        with c1:
+            pickup = st.selectbox("Pickup City", CITIES, index=0, key="pickup_city")
+        with c2:
+            drop_idx = 1 if pickup != "Islamabad" else 0
+            dropoff = st.selectbox("Drop-off City", CITIES, index=drop_idx, key="dropoff_city")
 
-vehicle = st.session_state.vehicle
-wt_val = np.nan if unknown_wt else float(weight)
+        c3, c4 = st.columns(2, gap="small")
+        with c3:
+            distance = st.number_input("Distance (km)", min_value=1.0, max_value=3000.0, value=300.0, step=10.0, key="dist_km")
+        with c4:
+            bdate = st.date_input("Dispatch Date", value=pd.Timestamp("2025-11-15").date(), key="b_date")
 
-# Compute live AI fair fare & explanation from Ridge+ W3
-row_df = pd.DataFrame([{
-    "trip_id": "LIVE01", "date": pd.to_datetime(bdate),
-    "origin": pickup, "destination": dropoff,
-    "vehicle_type": vehicle, "cargo_type": cargo,
-    "distance_km": float(distance), "weight_kg": wt_val,
-}])
-warns = EX.validate_booking_input(float(distance), wt_val, vehicle, art["known_vehicles"])
-exp = EX.explain_single_booking(art["model"], row_df)
-fair_fare = round_pkr(exp["predicted_fare_pkr"], 50)
-band_low = round_pkr(fair_fare * 0.85, 50)
-band_high = round_pkr(fair_fare * 1.15, 50)
+        c5, c6 = st.columns(2, gap="small")
+        with c5:
+            default_wt = VEHICLE_META[st.session_state.vehicle]["default_wt"]
+            unknown_wt = st.checkbox("Weight unknown (auto-impute median)", value=False, key="unk_wt")
+            weight = st.number_input(
+                f"Load Weight (kg) — {VEHICLE_META[st.session_state.vehicle]['cap']}",
+                min_value=50.0, max_value=60000.0, value=float(default_wt),
+                step=100.0, disabled=unknown_wt, key="wt_kg",
+            )
+        with c6:
+            cargo = st.selectbox("Cargo Category (reference only)", CARGO_TYPES, index=0, key="cargo_type")
+    else:
+        pickup = st.session_state.get("pickup_city", "Lahore")
+        dropoff = st.session_state.get("dropoff_city", "Islamabad")
+        distance = float(st.session_state.get("dist_km", 300.0))
+        unknown_wt = bool(st.session_state.get("unk_wt", False))
+        weight = float(st.session_state.get("wt_kg", VEHICLE_META[st.session_state.vehicle]["default_wt"]))
+        cargo = st.session_state.get("cargo_type", "General Goods")
+        bdate = st.session_state.get("b_date", pd.Timestamp("2025-11-15").date())
 
-# Sync default offer fare when route/vehicle/weight changes
-sig = (vehicle, float(distance), None if unknown_wt else float(weight), str(bdate))
-if st.session_state.offer_fare is None or st.session_state.last_sig != sig:
-    st.session_state.offer_fare = fair_fare
-    st.session_state.last_sig = sig
+    vehicle = st.session_state.vehicle
+    wt_val = np.nan if unknown_wt else float(weight)
 
-for w in warns:
-    st.warning(f"⚠️ {w}")
+    # Live model inference
+    row_df = pd.DataFrame([{
+        "trip_id": "LIVE01", "date": pd.to_datetime(bdate),
+        "origin": pickup, "destination": dropoff,
+        "vehicle_type": vehicle, "cargo_type": cargo,
+        "distance_km": float(distance), "weight_kg": wt_val,
+    }])
+    warns = EX.validate_booking_input(float(distance), wt_val, vehicle, art["known_vehicles"])
+    exp = EX.explain_single_booking(art["model"], row_df)
+    fair_fare = round_pkr(exp["predicted_fare_pkr"], 50)
+    band_low = round_pkr(fair_fare * 0.85, 50)
+    band_high = round_pkr(fair_fare * 1.15, 50)
 
-# Route Summary Strip (always visible like inDrive)
-wt_label = "Weight unknown (imputed)" if unknown_wt else f"{weight:,.0f} kg"
-st.markdown(f"""
-<div class="lw-route">
-  <div class="lw-dots">
-    <div class="lw-dot-o"></div>
-    <div class="lw-dot-line"></div>
-    <div class="lw-dot-b"></div>
-  </div>
-  <div class="lw-route-cities">
-    <div class="lw-city-row">
-      <div><div class="lw-city-lbl">Pickup</div><div class="lw-city-name">{pickup}</div></div>
-      <div style="font-size:0.75rem;color:#D4D4D4;font-weight:600">{VEHICLE_META[vehicle]['icon']} {vehicle}</div>
-    </div>
-    <div class="lw-city-row">
-      <div><div class="lw-city-lbl">Drop-off</div><div class="lw-city-name">{dropoff}</div></div>
-      <div style="font-size:0.75rem;color:#A3A3A3;font-weight:600">{wt_label} · {cargo}</div>
-    </div>
-  </div>
-  <div class="lw-dist-pill">{distance:,.0f} km</div>
-</div>
-""", unsafe_allow_html=True)
+    sig = (vehicle, float(distance), None if unknown_wt else float(weight), str(bdate))
+    if st.session_state.offer_fare is None or st.session_state.last_sig != sig:
+        st.session_state.offer_fare = fair_fare
+        st.session_state.drv_bid = fair_fare
+        st.session_state.last_sig = sig
 
-# ------------------------------------------------------------------
-# AI Fair Fare Anchor + Fairness Gauge
-# ------------------------------------------------------------------
-current_offer = int(st.session_state.offer_fare)
-s_lbl, s_col, s_bg, s_msg, diff_pct = fare_status(current_offer, fair_fare)
-# Gauge maps -30% .. +30% onto 4% .. 96%
-pin_pct = max(4.0, min(96.0, 50.0 + (diff_pct / 30.0) * 46.0))
+    if is_driver:
+        cust_offer = int(st.session_state.offer_fare)
+        d_lbl, d_col, d_bg, d_bd, d_msg, d_diff = fare_status(cust_offer, fair_fare)
+        wt_label = "Unknown (imputed)" if unknown_wt else f"{weight:,.0f} kg"
 
-st.markdown(f"""
-<div class="lw-fair-box">
-  <div class="lw-fair-top">
-    <div>
-      <div class="lw-fair-title">AI Recommended Fair Fare ({art['model_name']})</div>
-      <div class="lw-fair-price">PKR {fair_fare:,.0f}</div>
-      <div class="lw-fair-sub">±15% fairness band: <b>PKR {band_low:,.0f} – PKR {band_high:,.0f}</b></div>
-    </div>
-    <div style="text-align:right">
-      <span class="lw-pill" style="background:{s_bg};color:{s_col}">{s_lbl} ({diff_pct:+.1f}%)</span>
-      <div style="font-size:0.74rem;color:#D1D5DB;margin-top:6px">{s_msg}</div>
-    </div>
-  </div>
-  <div class="lw-gauge-wrap">
-    <div class="lw-gauge-track">
-      <div class="lw-gauge-pin" style="left:{pin_pct:.1f}%"></div>
-    </div>
-    <div class="lw-gauge-labels">
-      <span>−30% (Too low)</span>
-      <span>−15% (PKR {band_low:,.0f})</span>
-      <span style="color:#FC8B00;font-weight:700">AI Fair</span>
-      <span>+15% (PKR {band_high:,.0f})</span>
-      <span>+30%</span>
-    </div>
-  </div>
-</div>
-""", unsafe_allow_html=True)
-
-# ==================================================================
-# SHIPPER MODE — Offer Your Fare & Live Driver Counter-Offers
-# ==================================================================
-if not is_driver_mode:
-    if st.session_state.accepted_offer is not None:
-        ao = st.session_state.accepted_offer
+        st.markdown('<div class="lw-kicker">Incoming Dispatch Request</div><div class="lw-sec-title">Active Shipment Available</div>', unsafe_allow_html=True)
         st.markdown(f"""
-        <div class="lw-confirmed">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
+        <div class="lw-panel" style="border-left:3px solid {ORANGE}">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
             <div>
-              <div style="font-size:0.75rem;color:{ORANGE};font-weight:800;letter-spacing:0.6px;text-transform:uppercase">✅ Load Confirmed — Driver On The Way</div>
-              <div style="font-size:1.7rem;font-weight:900;margin:4px 0">PKR {ao['fare']:,.0f}</div>
-              <div style="font-size:0.88rem;color:#E5E7EB"><b>{ao['name']}</b> · ★ {ao['rating']} · {ao['plate']} · ETA {ao['eta']} min</div>
-              <div style="font-size:0.80rem;color:#9CA3AF;margin-top:4px">{pickup} → {dropoff} ({distance:,.0f} km) · {vehicle} · {wt_label}</div>
+              <div class="lw-city-lbl">Route</div>
+              <div style="font-size:1.18rem;font-weight:800;color:#FFFFFF;margin-top:2px">{pickup} to {dropoff}</div>
+              <div style="font-size:0.80rem;color:{MUTED};margin-top:6px">
+                {distance:,.0f} km &nbsp;|&nbsp; {vehicle} &nbsp;|&nbsp; {wt_label} &nbsp;|&nbsp; {cargo}
+              </div>
             </div>
-            <div style="text-align:center">
-              <div style="font-size:0.68rem;color:#9CA3AF;margin-bottom:4px">PICKUP CODE</div>
-              <div class="lw-code">LW-{(ao['fare'] % 8999) + 1000}</div>
+            <div style="text-align:right">
+              <div class="lw-city-lbl">Shipper Offer</div>
+              <div style="font-size:1.65rem;font-weight:800;color:#FFFFFF;font-variant-numeric:tabular-nums">PKR {cust_offer:,.0f}</div>
+              <span class="lw-tag" style="background:{d_bg};color:{d_col};border:1px solid {d_bd}">{d_lbl} ({d_diff:+.1f}%)</span>
             </div>
+          </div>
+          <div style="font-size:0.78rem;color:{MUTED};margin-top:12px;padding-top:10px;border-top:1px solid {BORDER}">
+            {d_msg}. AI fair reference for this load is <b style="color:#FFFFFF">PKR {fair_fare:,.0f}</b> (range PKR {band_low:,.0f} – {band_high:,.0f}).
           </div>
         </div>
         """, unsafe_allow_html=True)
-        if st.button("🔄 Book Another Load", type="primary", use_container_width=True):
-            st.session_state.accepted_offer = None
-            st.session_state.request_posted = False
-            st.session_state.offers = []
-            st.rerun()
-    else:
-        st.markdown("##### 3. Offer your fare (inDrive style)")
-        q1, q2, q3, q4, q5 = st.columns(5, gap="small")
-        quick_opts = [
-            ("−10%", round_pkr(fair_fare * 0.90, 100)),
-            ("−5%",  round_pkr(fair_fare * 0.95, 100)),
-            ("AI Fair", fair_fare),
-            ("+5%",  round_pkr(fair_fare * 1.05, 100)),
+
+        st.markdown('<div class="lw-kicker">Submit Bid</div><div class="lw-sec-title">Counter-Fare Controls</div>', unsafe_allow_html=True)
+        dname = st.text_input("Driver / Carrier Name", value="Carrier Partner (Live Demo)")
+        dq = st.columns(4, gap="small")
+        for col_b, (bl, bv) in zip(dq, [
+            ("Match Offer", cust_offer),
+            ("Fair Fare", fair_fare),
+            ("+5%", round_pkr(fair_fare * 1.05, 100)),
             ("+10%", round_pkr(fair_fare * 1.10, 100)),
-        ]
-        for col, (lbl, val) in zip([q1, q2, q3, q4, q5], quick_opts):
-            with col:
-                if st.button(f"{lbl}\nPKR {val:,.0f}", key=f"q_{lbl}", use_container_width=True):
-                    st.session_state.offer_fare = int(val)
+        ]):
+            with col_b:
+                if st.button(f"{bl}\n{bv:,.0f}", key=f"dq_{bl}", width="stretch"):
+                    st.session_state.drv_bid = int(bv)
                     st.rerun()
 
-        oc1, oc2 = st.columns([1.4, 1.0])
-        with oc1:
-            typed_offer = st.number_input(
-                "Your offered fare (PKR)",
-                min_value=500, max_value=1000000,
-                value=int(st.session_state.offer_fare),
-                step=100,
-            )
-            st.session_state.offer_fare = int(typed_offer)
-        with oc2:
-            st.write("")
-            st.write("")
-            if st.button("🚀 Find Drivers — Send Offer", type="primary", use_container_width=True):
-                st.session_state.bid_round += 1
-                sim_offers = generate_driver_offers(
-                    int(st.session_state.offer_fare), fair_fare, seed_val=42 + st.session_state.bid_round
-                )
-                # Preserve any live offers sent from Driver Mode!
-                live_driver_bids = [o for o in st.session_state.offers if o.get("source") == "driver_mode"]
-                st.session_state.offers = live_driver_bids + sim_offers
+        if st.session_state.drv_bid is None:
+            st.session_state.drv_bid = int(fair_fare)
+        dc1, dc2 = st.columns([1.3, 1.0], gap="small")
+        with dc1:
+            custom_bid = st.number_input("Your Bid (PKR)", min_value=500, max_value=1000000, value=int(st.session_state.drv_bid), step=100)
+            st.session_state.drv_bid = int(custom_bid)
+        with dc2:
+            st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+            if st.button("Send Bid to Shipper", type="primary", width="stretch"):
+                new_offer = {
+                    "id": f"LIVE-{random.randint(100,999)}",
+                    "name": dname.strip() or "Carrier Partner",
+                    "rating": "4.9",
+                    "trips": 124,
+                    "eta": 7,
+                    "plate": "LHR-2026",
+                    "note": "Live counter-offer submitted from Driver Console",
+                    "fare": int(st.session_state.drv_bid),
+                    "status": "pending",
+                    "source": "driver_mode",
+                }
+                st.session_state.offers = [new_offer] + [o for o in st.session_state.offers if o.get("source") != "driver_mode"]
                 st.session_state.request_posted = True
-                st.session_state.counter_target = None
-                st.rerun()
+                st.success(f"Bid of PKR {new_offer['fare']:,.0f} submitted. Switch to Shipper Console to review and accept.")
 
-        # Live Driver Offers Feed
-        if st.session_state.request_posted and st.session_state.offers:
-            active_offers = [o for o in st.session_state.offers if o["status"] != "declined"]
-            st.markdown(f"##### 4. Driver offers ({len(active_offers)} responding) · *Demo bids*")
-            if not active_offers:
-                st.info("You declined all offers. Raise your fare slightly or click **Find Drivers** again.")
-            for offer in active_offers:
-                _, dcol, dbg, _, ddiff = fare_status(offer["fare"], fair_fare)
-                initials = "".join(p[0] for p in offer["name"].split()[:2])
-                custom_cls = "custom" if offer.get("source") == "driver_mode" else ""
-                live_tag = ' · <span style="color:#FC8B00;font-weight:800">LIVE FROM DRIVER MODE</span>' if offer.get("source") == "driver_mode" else ""
-                st.markdown(f"""
-                <div class="lw-driver-card {custom_cls}">
-                  <div class="lw-drv-top">
-                    <div class="lw-avatar">{initials}</div>
-                    <div class="lw-drv-info">
-                      <div class="lw-drv-name">{offer['name']}{live_tag}</div>
-                      <div class="lw-drv-meta">★ {offer['rating']} ({offer['trips']} trips) · {offer['plate']} · {offer['truck_note']}</div>
-                      <div style="margin-top:5px">
-                        <span class="lw-pill" style="background:{dbg};color:{dcol}">{ddiff:+.1f}% vs AI Fair</span>
-                      </div>
-                    </div>
-                    <div class="lw-drv-fare">
-                      <div class="lw-drv-price">PKR {offer['fare']:,.0f}</div>
-                      <div class="lw-drv-eta">🕒 {offer['eta']} min away</div>
-                    </div>
-                  </div>
-                </div>
-                """, unsafe_allow_html=True)
+# ------------------------------------------------------------------
+# Right Column: Route Strip + Fair Fare Anchor + Offers / Explanation
+# ------------------------------------------------------------------
+with right_col:
+    for w in warns:
+        st.warning(f"Validation Alert: {w}")
 
-                b1, b2, b3 = st.columns([1.4, 1.0, 0.9])
-                with b1:
-                    if st.button(f"✓ Accept PKR {offer['fare']:,.0f}", key=f"acc_{offer['id']}", type="primary", use_container_width=True):
-                        st.session_state.accepted_offer = offer
-                        st.rerun()
-                with b2:
-                    if st.button("⇄ Counter", key=f"cnt_btn_{offer['id']}", use_container_width=True):
-                        st.session_state.counter_target = offer["id"]
-                        st.rerun()
-                with b3:
-                    if st.button("✕ Decline", key=f"dec_{offer['id']}", use_container_width=True):
-                        offer["status"] = "declined"
-                        st.rerun()
-
-                # Inline Counter-Offer Box
-                if st.session_state.counter_target == offer["id"]:
-                    mid_bid = round_pkr((offer["fare"] + int(st.session_state.offer_fare)) / 2, 100)
-                    cc1, cc2 = st.columns([1.5, 1.0])
-                    with cc1:
-                        new_bid = st.number_input("Your counter-fare (PKR)", min_value=500, max_value=1000000, value=int(mid_bid), step=100, key=f"cnt_val_{offer['id']}")
-                    with cc2:
-                        st.write("")
-                        if st.button("Send Counter", key=f"cnt_send_{offer['id']}", type="primary", use_container_width=True):
-                            # Realistic response: driver accepts if counter >= 92% of AI fair fare, else meets halfway
-                            if new_bid >= fair_fare * 0.92:
-                                offer["fare"] = int(new_bid)
-                                offer["truck_note"] = "Accepted your counter-offer!"
-                            else:
-                                offer["fare"] = round_pkr((new_bid + offer["fare"]) / 2, 100)
-                                offer["truck_note"] = "Driver countered halfway"
-                            st.session_state.counter_target = None
-                            st.rerun()
-
-# ==================================================================
-# DRIVER MODE — Incoming Request & Send Counter-Fare (inDrive Driver)
-# ==================================================================
-else:
-    cust_offer = int(st.session_state.offer_fare)
-    lbl, col, bg, msg, ddiff = fare_status(cust_offer, fair_fare)
+    wt_label = "Imputed median" if unknown_wt else f"{weight:,.0f} kg"
     st.markdown(f"""
-    <div class="lw-card" style="border:2px solid {ORANGE}">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+    <div class="lw-route">
+      <div>
+        <div class="lw-city-lbl">Origin</div>
+        <div class="lw-city-val">{pickup}</div>
+      </div>
+      <div class="lw-route-arrow"></div>
+      <div>
+        <div class="lw-city-lbl">Destination</div>
+        <div class="lw-city-val">{dropoff}</div>
+      </div>
+      <div class="lw-metric-chip">
+        <div class="lw-city-lbl">Distance</div>
+        <div class="lw-city-val" style="color:{ORANGE};font-variant-numeric:tabular-nums">{distance:,.0f} km</div>
+      </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    current_offer = int(st.session_state.offer_fare)
+    s_lbl, s_col, s_bg, s_bd, s_msg, diff_pct = fare_status(current_offer, fair_fare)
+    pin_pct = max(4.0, min(96.0, 50.0 + (diff_pct / 30.0) * 46.0))
+
+    st.markdown(f"""
+    <div class="lw-estimate">
+      <div class="lw-est-grid">
         <div>
-          <div style="font-size:0.72rem;font-weight:800;color:{ORANGE};text-transform:uppercase;letter-spacing:0.6px">🔔 New Load Request Nearby</div>
-          <div style="font-size:1.15rem;font-weight:800;color:#FFFFFF;margin-top:2px">{pickup} → {dropoff} ({distance:,.0f} km)</div>
-          <div style="font-size:0.82rem;color:#D4D4D4">{VEHICLE_META[vehicle]['icon']} {vehicle} · {wt_label} · {cargo}</div>
+          <div class="lw-kicker" style="margin-bottom:4px">AI Fair-Fare Estimate</div>
+          <div class="lw-est-price"><span class="lw-est-cur">PKR</span>{fair_fare:,.0f}</div>
+          <div class="lw-est-sub">
+            15% market band: <b>PKR {band_low:,.0f} – {band_high:,.0f}</b><br>
+            {vehicle} &nbsp;/&nbsp; {wt_label}
+          </div>
         </div>
         <div style="text-align:right">
-          <div style="font-size:0.7rem;color:{ORANGE};font-weight:800">CUSTOMER OFFER</div>
-          <div style="font-size:1.75rem;font-weight:900;color:#FFFFFF">PKR {cust_offer:,.0f}</div>
-          <span class="lw-pill" style="background:{bg};color:{col}">{lbl} ({ddiff:+.1f}% vs AI Fair)</span>
+          <span class="lw-tag" style="background:{s_bg};color:{s_col};border:1px solid {s_bd}">{s_lbl} ({diff_pct:+.1f}%)</span>
+          <div style="font-size:0.74rem;color:{MUTED};margin-top:8px;max-width:190px">{s_msg}</div>
+        </div>
+      </div>
+      <div class="lw-gauge">
+        <div class="lw-gauge-track">
+          <div class="lw-gauge-band"></div>
+          <div class="lw-gauge-center"></div>
+          <div class="lw-gauge-marker" style="left:{pin_pct:.1f}%"></div>
+        </div>
+        <div class="lw-gauge-axis">
+          <span>-30%</span>
+          <span>-15% ({band_low:,.0f})</span>
+          <span style="color:#FFFFFF;font-weight:700">Fair</span>
+          <span>+15% ({band_high:,.0f})</span>
+          <span>+30%</span>
         </div>
       </div>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown("##### Send your fare to customer")
-    dname = st.text_input("Driver name", value="Your Truck (Driver Demo)")
-    dq1, dq2, dq3, dq4 = st.columns(4, gap="small")
-    drv_quick = [
-        ("Accept Offer", cust_offer),
-        ("AI Fair", fair_fare),
-        ("+5%", round_pkr(fair_fare * 1.05, 100)),
-        ("+10%", round_pkr(fair_fare * 1.10, 100)),
-    ]
-    if "drv_bid" not in st.session_state:
-        st.session_state.drv_bid = int(fair_fare)
-    for col_btn, (blbl, bval) in zip([dq1, dq2, dq3, dq4], drv_quick):
-        with col_btn:
-            if st.button(f"{blbl}\nPKR {bval:,.0f}", key=f"dq_{blbl}", use_container_width=True):
-                st.session_state.drv_bid = int(bval)
+    if not is_driver:
+        if st.session_state.accepted_offer is not None:
+            ao = st.session_state.accepted_offer
+            ref_code = f"LW-{(ao['fare'] % 8999) + 1000}"
+            st.markdown(f"""
+            <div class="lw-receipt">
+              <div class="lw-kicker" style="margin-bottom:6px">Dispatch Confirmed</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+                <div>
+                  <div style="font-size:1.85rem;font-weight:800;color:#FFFFFF;font-variant-numeric:tabular-nums">PKR {ao['fare']:,.0f}</div>
+                  <div style="font-size:0.86rem;color:#E5E7EB;margin-top:4px"><b>{ao['name']}</b> &nbsp;|&nbsp; Rating {ao['rating']} &nbsp;|&nbsp; {ao['plate']}</div>
+                  <div style="font-size:0.78rem;color:{MUTED};margin-top:2px">{pickup} to {dropoff} ({distance:,.0f} km) &nbsp;|&nbsp; ETA {ao['eta']} min</div>
+                </div>
+                <div style="text-align:right">
+                  <div class="lw-city-lbl" style="margin-bottom:5px">Dispatch Ref</div>
+                  <div class="lw-ref">{ref_code}</div>
+                </div>
+              </div>
+            </div>
+            """, unsafe_allow_html=True)
+            if st.button("New Booking", type="primary", width="stretch"):
+                st.session_state.accepted_offer = None
+                st.session_state.request_posted = False
+                st.session_state.offers = []
+                st.rerun()
+        else:
+            st.markdown('<div class="lw-kicker">Step 03</div><div class="lw-sec-title">Propose Your Fare</div>', unsafe_allow_html=True)
+            qcols = st.columns(5, gap="small")
+            for col_q, (ql, qv) in zip(qcols, [
+                ("-10%", round_pkr(fair_fare * 0.90, 100)),
+                ("-5%",  round_pkr(fair_fare * 0.95, 100)),
+                ("Fair", fair_fare),
+                ("+5%",  round_pkr(fair_fare * 1.05, 100)),
+                ("+10%", round_pkr(fair_fare * 1.10, 100)),
+            ]):
+                with col_q:
+                    if st.button(f"{ql}\n{qv:,.0f}", key=f"q_{ql}", width="stretch"):
+                        st.session_state.offer_fare = int(qv)
+                        st.rerun()
+
+            oc1, oc2 = st.columns([1.25, 1.0], gap="small")
+            with oc1:
+                typed_offer = st.number_input(
+                    "Offer Fare (PKR)", min_value=500, max_value=1000000,
+                    value=int(st.session_state.offer_fare), step=100,
+                )
+                st.session_state.offer_fare = int(typed_offer)
+            with oc2:
+                st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+                if st.button("Request Driver Bids", type="primary", width="stretch"):
+                    st.session_state.bid_round += 1
+                    sim_offers = generate_driver_offers(
+                        int(st.session_state.offer_fare), fair_fare, seed_val=42 + st.session_state.bid_round
+                    )
+                    live_bids = [o for o in st.session_state.offers if o.get("source") == "driver_mode"]
+                    st.session_state.offers = live_bids + sim_offers
+                    st.session_state.request_posted = True
+                    st.session_state.counter_target = None
+                    st.rerun()
+
+    # Exact model factor breakdown
+    with st.expander("Fare Calculation Breakdown (Model Explainability)"):
+        st.caption(
+            f"Model: {art['model_name']} | Baseline typical booking: PKR {exp['base_typical_fare_pkr']:,.0f} | "
+            "Exact multiplicative log-linear contributions."
+        )
+        bdf = pd.DataFrame(exp["breakdown"])[["factor", "multiplier", "pct_vs_typical"]]
+        bdf.columns = ["Factor", "Multiplier", "Effect vs Typical (%)"]
+        st.dataframe(bdf, width="stretch", hide_index=True)
+
+# ------------------------------------------------------------------
+# Full-Width Driver Bids Feed (Shipper Mode)
+# ------------------------------------------------------------------
+if not is_driver and st.session_state.accepted_offer is None and st.session_state.request_posted and st.session_state.offers:
+    active_offers = [o for o in st.session_state.offers if o["status"] != "declined"]
+    st.write("")
+    st.markdown(
+        f'<div class="lw-kicker">Step 04 — Demo Bids</div>'
+        f'<div class="lw-sec-title">Incoming Carrier Offers ({len(active_offers)} active)</div>',
+        unsafe_allow_html=True,
+    )
+    if not active_offers:
+        st.info("All offers declined. Adjust your offer and click Request Driver Bids again.")
+    for offer in active_offers:
+        _, dcol, dbg, dbd, _, ddiff = fare_status(offer["fare"], fair_fare)
+        initials = "".join(p[0] for p in offer["name"].split()[:2]).upper()
+        is_live = (offer.get("source") == "driver_mode")
+        live_cls = "live" if is_live else ""
+        live_badge = f' &nbsp;<span class="lw-tag" style="background:rgba(252,139,0,0.18);color:{ORANGE};border:1px solid {ORANGE};padding:2px 7px;font-size:0.60rem">LIVE BID</span>' if is_live else ""
+        st.markdown(f"""
+        <div class="lw-bid {live_cls}">
+          <div class="lw-bid-row">
+            <div class="lw-bid-left">
+              <div class="lw-initials">{initials}</div>
+              <div>
+                <div class="lw-drv-name">{offer['name']}{live_badge}</div>
+                <div class="lw-drv-sub">Rating {offer['rating']} &nbsp;|&nbsp; {offer['trips']} trips &nbsp;|&nbsp; {offer['plate']} &nbsp;|&nbsp; {offer['note']}</div>
+              </div>
+            </div>
+            <div class="lw-bid-right">
+              <div class="lw-bid-price">PKR {offer['fare']:,.0f}</div>
+              <div class="lw-bid-eta">ETA {offer['eta']} min &nbsp;|&nbsp; <span class="lw-tag" style="background:{dbg};color:{dcol};border:1px solid {dbd};padding:1px 6px;font-size:0.62rem">{ddiff:+.1f}% vs Fair</span></div>
+            </div>
+          </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        b1, b2, b3, _spacer = st.columns([1.2, 0.9, 0.85, 1.5], gap="small")
+        with b1:
+            if st.button(f"Accept PKR {offer['fare']:,.0f}", key=f"acc_{offer['id']}", type="primary", width="stretch"):
+                st.session_state.accepted_offer = offer
+                st.rerun()
+        with b2:
+            if st.button("Counter", key=f"cnt_btn_{offer['id']}", width="stretch"):
+                st.session_state.counter_target = offer["id"]
+                st.rerun()
+        with b3:
+            if st.button("Decline", key=f"dec_{offer['id']}", width="stretch"):
+                offer["status"] = "declined"
                 st.rerun()
 
-    dc1, dc2 = st.columns([1.4, 1.0])
-    with dc1:
-        custom_bid = st.number_input("Your fare bid (PKR)", min_value=500, max_value=1000000, value=int(st.session_state.drv_bid), step=100)
-        st.session_state.drv_bid = int(custom_bid)
-    with dc2:
-        st.write("")
-        st.write("")
-        if st.button("📨 Send Fare to Shipper", type="primary", use_container_width=True):
-            live_id = f"LIVE-{random.randint(100,999)}"
-            new_offer = {
-                "id": live_id,
-                "name": dname.strip() or "Driver Partner",
-                "rating": 4.9,
-                "trips": 124,
-                "eta": 7,
-                "plate": "LHR-2026",
-                "truck_note": "Live bid sent from Driver Mode",
-                "fare": int(st.session_state.drv_bid),
-                "status": "pending",
-                "source": "driver_mode",
-            }
-            st.session_state.offers = [new_offer] + [o for o in st.session_state.offers if o.get("source") != "driver_mode"]
-            st.session_state.request_posted = True
-            st.success(f"✅ Sent offer of **PKR {new_offer['fare']:,.0f}**! Switch to **Shipper** tab to see & accept your bid.")
+        if st.session_state.counter_target == offer["id"]:
+            mid_bid = round_pkr((offer["fare"] + int(st.session_state.offer_fare)) / 2, 100)
+            cc1, cc2, _sp = st.columns([1.3, 0.9, 2.0], gap="small")
+            with cc1:
+                new_bid = st.number_input("Counter Fare (PKR)", min_value=500, max_value=1000000, value=int(mid_bid), step=100, key=f"cnt_val_{offer['id']}")
+            with cc2:
+                st.markdown("<div style='height:26px'></div>", unsafe_allow_html=True)
+                if st.button("Submit Counter", key=f"cnt_send_{offer['id']}", type="primary", width="stretch"):
+                    if new_bid >= fair_fare * 0.92:
+                        offer["fare"] = int(new_bid)
+                        offer["note"] = "Counter-offer accepted by carrier"
+                    else:
+                        offer["fare"] = round_pkr((new_bid + offer["fare"]) / 2, 100)
+                        offer["note"] = "Carrier countered at midpoint"
+                    st.session_state.counter_target = None
+                    st.rerun()
 
 # ------------------------------------------------------------------
-# Explainability Panel — Real Exact Ridge+ W3 Factor Breakdown
+# Footer
 # ------------------------------------------------------------------
-with st.expander("🔍 Why this AI fair fare? (Exact model explanation)"):
-    st.markdown(
-        f"**Model:** `{art['model_name']}` · **Held-out test MAPE:** `{art['test_mape_pct']:.2f}%` · "
-        f"**Typical baseline booking:** `PKR {exp['base_typical_fare_pkr']:,.0f}`"
-    )
-    bdf = pd.DataFrame(exp["breakdown"])[["factor", "multiplier", "pct_vs_typical"]]
-    bdf.columns = ["Price Factor", "Multiplier (×)", "Effect vs Typical (%)"]
-    st.dataframe(bdf, use_container_width=True, hide_index=True)
-    st.caption(
-        "Privacy by design: Pickup/drop-off city names and cargo type are shown for booking clarity "
-        "but intentionally excluded from the ML model because Week 2/3 ablation proved they add zero accuracy."
-    )
-
 st.markdown(
     '<div class="lw-footer">'
-    '<b>LOADWAY</b> · NUTECH Dept. of Software Engineering · Data Science Final CCP (Nihal Raza, F23608053)<br>'
-    'Fair-fare estimates & explanations come live from trained <code>Ridge+ W3</code> (synthetic data, seed 42). '
-    'Simulated driver bids are for interactive demo only.'
+    '<div><b>LOADWAY</b> &nbsp;|&nbsp; NUTECH Department of Software Engineering &nbsp;|&nbsp; Data Science Final CCP (Nihal Raza, F23608053)</div>'
+    '<div>Predictions powered by Ridge+ W3 (synthetic dataset, seed 42). Carrier bids are simulated for demonstration.</div>'
     '</div>',
     unsafe_allow_html=True,
 )

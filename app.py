@@ -127,7 +127,7 @@ def generate_driver_offers(customer_offer: int, fair_fare: int, seed_val: int):
 
 
 # ------------------------------------------------------------------
-# Custom inDrive-inspired LOADWAY Styling (#FC8B00 Orange + Matte Black)
+# Custom inDrive-inspired LOADWAY DARK Theme (#0A0A0A Black + #FC8B00 Orange)
 # ------------------------------------------------------------------
 st.markdown(f"""
 <style>
@@ -135,25 +135,34 @@ st.markdown(f"""
 
   html, body, [class*="css"] {{
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #F5F5F5;
   }}
   .stApp {{
-    background: #F4F5F7;
+    background: radial-gradient(circle at 50% -10%, rgba(252,139,0,0.16) 0%, #0A0A0A 42%, #050505 100%);
   }}
   .block-container {{
     max-width: 780px;
     padding-top: 1.0rem;
     padding-bottom: 2.5rem;
   }}
+  h1, h2, h3, h4, h5, h6 {{
+    color: #FFFFFF !important;
+  }}
+  label, .stCheckbox label p, div[data-testid="stWidgetLabel"] p {{
+    color: #E5E7EB !important;
+    font-weight: 600 !important;
+  }}
   /* Top Brand Bar */
   .lw-topbar {{
-    background: {ORANGE};
+    background: linear-gradient(135deg, {ORANGE} 0%, #FF9F1C 100%);
     border-radius: 18px;
     padding: 14px 20px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    box-shadow: 0 8px 24px rgba(252, 139, 0, 0.28);
+    box-shadow: 0 10px 30px rgba(252, 139, 0, 0.35);
     margin-bottom: 14px;
+    border: 1px solid #FFB347;
   }}
   .lw-brand {{
     display: flex;
@@ -161,53 +170,55 @@ st.markdown(f"""
     gap: 12px;
   }}
   .lw-logo-img {{
-    width: 50px;
-    height: 50px;
+    width: 52px;
+    height: 52px;
     border-radius: 12px;
-    border: 2px solid {BLACK};
-    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+    border: 2.5px solid {BLACK};
+    box-shadow: 0 4px 12px rgba(0,0,0,0.30);
   }}
   .lw-wordmark {{
-    font-size: 1.55rem;
+    font-size: 1.60rem;
     font-weight: 900;
-    color: {BLACK};
+    color: #080808;
     letter-spacing: -0.6px;
     line-height: 1.05;
   }}
   .lw-tagline {{
     font-size: 0.78rem;
-    font-weight: 600;
-    color: #261600;
-    margin-top: 1px;
+    font-weight: 700;
+    color: #1F1200;
+    margin-top: 2px;
   }}
   .lw-badge {{
-    background: {BLACK};
+    background: #0A0A0A;
     color: {ORANGE};
     font-size: 0.72rem;
-    font-weight: 700;
-    padding: 6px 11px;
+    font-weight: 800;
+    padding: 7px 12px;
     border-radius: 999px;
     letter-spacing: 0.2px;
     white-space: nowrap;
+    border: 1px solid #2A2A2A;
   }}
 
-  /* White Cards */
+  /* Dark Cards */
   .lw-card {{
-    background: #FFFFFF;
+    background: #141414;
     border-radius: 16px;
     padding: 16px 18px;
-    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-    border: 1px solid #EAECEF;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    border: 1px solid #2A2A2A;
     margin-bottom: 12px;
+    color: #F5F5F5;
   }}
   .lw-route {{
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 14px;
-    background: #FAFAFB;
-    border-radius: 12px;
-    border: 1px solid #ECEEF2;
+    gap: 14px;
+    padding: 12px 16px;
+    background: #141414;
+    border-radius: 14px;
+    border: 1px solid #2B2B2B;
     margin-bottom: 10px;
   }}
   .lw-dots {{
@@ -216,31 +227,32 @@ st.markdown(f"""
     align-items: center;
     gap: 3px;
   }}
-  .lw-dot-o {{ width: 11px; height: 11px; border-radius: 50%; background: {ORANGE}; border: 2px solid {BLACK}; }}
-  .lw-dot-line {{ width: 2px; height: 22px; background: repeating-linear-gradient(to bottom, #9CA3AF 0 4px, transparent 4px 7px); }}
-  .lw-dot-b {{ width: 11px; height: 11px; border-radius: 2px; background: {BLACK}; }}
+  .lw-dot-o {{ width: 12px; height: 12px; border-radius: 50%; background: {ORANGE}; border: 2px solid #FFFFFF; }}
+  .lw-dot-line {{ width: 2px; height: 22px; background: repeating-linear-gradient(to bottom, {ORANGE} 0 4px, transparent 4px 7px); }}
+  .lw-dot-b {{ width: 12px; height: 12px; border-radius: 3px; background: #FFFFFF; border: 2px solid {ORANGE}; }}
   .lw-route-cities {{ flex: 1; display: flex; flex-direction: column; gap: 10px; }}
   .lw-city-row {{ display: flex; justify-content: space-between; align-items: center; }}
-  .lw-city-lbl {{ font-size: 0.68rem; color: #6B7280; text-transform: uppercase; font-weight: 700; letter-spacing: 0.4px; }}
-  .lw-city-name {{ font-size: 0.96rem; font-weight: 700; color: {BLACK}; }}
+  .lw-city-lbl {{ font-size: 0.67rem; color: {ORANGE}; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; }}
+  .lw-city-name {{ font-size: 0.98rem; font-weight: 800; color: #FFFFFF; }}
   .lw-dist-pill {{
-    background: {BLACK};
-    color: #FFFFFF;
-    font-size: 0.78rem;
-    font-weight: 700;
-    padding: 6px 12px;
+    background: {ORANGE};
+    color: #080808;
+    font-size: 0.80rem;
+    font-weight: 900;
+    padding: 7px 13px;
     border-radius: 999px;
     white-space: nowrap;
   }}
 
   /* AI Fair Fare Hero Box */
   .lw-fair-box {{
-    background: {BLACK};
+    background: linear-gradient(145deg, #161616 0%, #0D0D0D 100%);
     color: #FFFFFF;
     border-radius: 16px;
-    padding: 16px 20px;
-    margin: 8px 0 12px 0;
+    padding: 18px 20px;
+    margin: 8px 0 14px 0;
     border: 1.5px solid {ORANGE};
+    box-shadow: 0 8px 28px rgba(252, 139, 0, 0.14);
   }}
   .lw-fair-top {{
     display: flex;
@@ -250,11 +262,11 @@ st.markdown(f"""
     gap: 8px;
   }}
   .lw-fair-title {{ font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.7px; color: {ORANGE}; font-weight: 800; }}
-  .lw-fair-price {{ font-size: 2.05rem; font-weight: 900; color: #FFFFFF; line-height: 1.1; }}
+  .lw-fair-price {{ font-size: 2.15rem; font-weight: 900; color: #FFFFFF; line-height: 1.1; }}
   .lw-fair-sub {{ font-size: 0.80rem; color: #D1D5DB; margin-top: 2px; }}
   .lw-pill {{
     display: inline-block;
-    padding: 4px 10px;
+    padding: 4px 11px;
     border-radius: 999px;
     font-size: 0.72rem;
     font-weight: 800;
@@ -262,12 +274,12 @@ st.markdown(f"""
   }}
 
   /* Fairness Bar Gauge */
-  .lw-gauge-wrap {{ margin-top: 12px; }}
+  .lw-gauge-wrap {{ margin-top: 14px; }}
   .lw-gauge-track {{
     position: relative;
     height: 10px;
     border-radius: 999px;
-    background: linear-gradient(90deg, #EF4444 0%, #F59E0B 24%, #22C55E 32%, #22C55E 68%, #3B82F6 100%);
+    background: linear-gradient(90deg, #EF4444 0%, #F59E0B 24%, #22C55E 32%, #22C55E 68%, {ORANGE} 100%);
   }}
   .lw-gauge-pin {{
     position: absolute;
@@ -276,113 +288,152 @@ st.markdown(f"""
     height: 20px;
     border-radius: 50%;
     background: {ORANGE};
-    border: 3px solid #FFFFFF;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.45);
+    border: 3px solid #0A0A0A;
+    box-shadow: 0 0 0 2px #FFFFFF, 0 2px 8px rgba(0,0,0,0.65);
     transform: translateX(-50%);
   }}
   .lw-gauge-labels {{
     display: flex;
     justify-content: space-between;
-    font-size: 0.68rem;
-    color: #9CA3AF;
+    font-size: 0.69rem;
+    color: #A3A3A3;
     margin-top: 6px;
   }}
 
   /* Driver Bid Cards */
   .lw-driver-card {{
-    background: #FFFFFF;
+    background: #141414;
     border-radius: 16px;
-    padding: 14px 16px;
-    border: 1.5px solid #ECEEF2;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    padding: 15px 17px;
+    border: 1.5px solid #2A2A2A;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.45);
     margin-bottom: 6px;
   }}
   .lw-driver-card.custom {{
     border-color: {ORANGE};
-    background: #FFFBF4;
+    background: #1C1306;
+    box-shadow: 0 4px 18px rgba(252,139,0,0.22);
   }}
   .lw-drv-top {{
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 10px;
+    gap: 12px;
   }}
   .lw-avatar {{
-    width: 44px; height: 44px; border-radius: 50%;
-    background: {ORANGE_SOFT}; color: {BLACK};
+    width: 46px; height: 46px; border-radius: 50%;
+    background: #1F1406; color: {ORANGE};
     border: 2px solid {ORANGE};
     display: flex; align-items: center; justify-content: center;
     font-weight: 900; font-size: 1rem; flex-shrink: 0;
   }}
   .lw-drv-info {{ flex: 1; }}
-  .lw-drv-name {{ font-weight: 800; font-size: 0.98rem; color: {BLACK}; }}
-  .lw-drv-meta {{ font-size: 0.76rem; color: #6B7280; margin-top: 1px; }}
+  .lw-drv-name {{ font-weight: 800; font-size: 0.99rem; color: #FFFFFF; }}
+  .lw-drv-meta {{ font-size: 0.76rem; color: #A3A3A3; margin-top: 2px; }}
   .lw-drv-fare {{ text-align: right; }}
-  .lw-drv-price {{ font-size: 1.38rem; font-weight: 900; color: {BLACK}; line-height: 1.05; }}
-  .lw-drv-eta {{ font-size: 0.74rem; color: #4B5563; font-weight: 600; margin-top: 2px; }}
+  .lw-drv-price {{ font-size: 1.42rem; font-weight: 900; color: {ORANGE}; line-height: 1.05; }}
+  .lw-drv-eta {{ font-size: 0.74rem; color: #D4D4D4; font-weight: 600; margin-top: 3px; }}
 
   /* Confirmed Ride Receipt */
   .lw-confirmed {{
-    background: linear-gradient(135deg, {BLACK} 0%, #1F1B16 100%);
+    background: linear-gradient(135deg, #1A1205 0%, #0D0D0D 100%);
     color: #FFFFFF;
     border-radius: 18px;
     padding: 20px 22px;
     border: 2px solid {ORANGE};
-    box-shadow: 0 10px 28px rgba(0,0,0,0.22);
+    box-shadow: 0 10px 32px rgba(252,139,0,0.24);
     margin-bottom: 12px;
   }}
   .lw-code {{
     display: inline-block;
     background: {ORANGE};
-    color: {BLACK};
+    color: #080808;
     font-weight: 900;
-    font-size: 1rem;
-    padding: 4px 14px;
-    border-radius: 8px;
+    font-size: 1.05rem;
+    padding: 5px 15px;
+    border-radius: 9px;
     letter-spacing: 1px;
   }}
 
   /* Buttons */
   div.stButton > button[kind="primary"] {{
-    background-color: {ORANGE} !important;
-    color: {BLACK} !important;
-    border: 1.5px solid {BLACK} !important;
+    background: linear-gradient(135deg, {ORANGE} 0%, #FF9F1C 100%) !important;
+    color: #080808 !important;
+    border: 1.5px solid #FFB347 !important;
     border-radius: 12px !important;
     font-weight: 800 !important;
-    padding: 0.52rem 1rem !important;
-    transition: transform 0.08s ease;
+    padding: 0.55rem 1rem !important;
+    box-shadow: 0 4px 14px rgba(252,139,0,0.25);
   }}
   div.stButton > button[kind="primary"]:hover {{
-    background-color: {ORANGE_DARK} !important;
-    color: #FFFFFF !important;
+    background: #FFA726 !important;
+    color: #000000 !important;
+    border-color: #FFFFFF !important;
   }}
   div.stButton > button[kind="secondary"] {{
-    background-color: #FFFFFF !important;
-    color: {BLACK} !important;
-    border: 1.2px solid #D1D5DB !important;
+    background-color: #171717 !important;
+    color: #F5F5F5 !important;
+    border: 1.2px solid #303030 !important;
     border-radius: 12px !important;
     font-weight: 700 !important;
   }}
   div.stButton > button[kind="secondary"]:hover {{
     border-color: {ORANGE} !important;
-    background-color: {ORANGE_SOFT} !important;
+    background-color: #241706 !important;
+    color: {ORANGE} !important;
   }}
+
+  /* Inputs & Selectboxes */
+  div[data-baseweb="select"] > div,
+  div[data-baseweb="input"] > div {{
+    background-color: #161616 !important;
+    border-color: #303030 !important;
+    color: #FFFFFF !important;
+    border-radius: 10px !important;
+  }}
+  div[data-baseweb="select"] > div:focus-within,
+  div[data-baseweb="input"] > div:focus-within {{
+    border-color: {ORANGE} !important;
+    box-shadow: 0 0 0 1px {ORANGE} !important;
+  }}
+  input {{
+    color: #FFFFFF !important;
+  }}
+
   /* Mode Switch Tabs */
   div[data-testid="stRadio"] > div {{
-    background: #E5E7EB;
-    padding: 4px;
+    background: #161616;
+    border: 1px solid #2C2C2C;
+    padding: 5px;
     border-radius: 999px;
     display: inline-flex;
-    gap: 4px;
+    gap: 6px;
   }}
+  div[data-testid="stRadio"] label p {{
+    color: #F5F5F5 !important;
+    font-weight: 700 !important;
+  }}
+
+  /* Expander */
+  div[data-testid="stExpander"] {{
+    background: #121212 !important;
+    border: 1px solid #2C2C2C !important;
+    border-radius: 14px !important;
+  }}
+  div[data-testid="stExpander"] summary p {{
+    color: {ORANGE} !important;
+    font-weight: 800 !important;
+  }}
+
   .lw-footer {{
     text-align: center;
     font-size: 0.72rem;
-    color: #6B7280;
-    margin-top: 14px;
-    padding-top: 10px;
-    border-top: 1px solid #E5E7EB;
+    color: #888888;
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid #262626;
   }}
+  .lw-footer b {{ color: {ORANGE}; }}
   #MainMenu, footer {{ visibility: hidden; }}
 </style>
 """, unsafe_allow_html=True)
@@ -532,11 +583,11 @@ st.markdown(f"""
   <div class="lw-route-cities">
     <div class="lw-city-row">
       <div><div class="lw-city-lbl">Pickup</div><div class="lw-city-name">{pickup}</div></div>
-      <div style="font-size:0.75rem;color:#6B7280;font-weight:600">{VEHICLE_META[vehicle]['icon']} {vehicle}</div>
+      <div style="font-size:0.75rem;color:#D4D4D4;font-weight:600">{VEHICLE_META[vehicle]['icon']} {vehicle}</div>
     </div>
     <div class="lw-city-row">
       <div><div class="lw-city-lbl">Drop-off</div><div class="lw-city-name">{dropoff}</div></div>
-      <div style="font-size:0.75rem;color:#6B7280;font-weight:600">{wt_label} · {cargo}</div>
+      <div style="font-size:0.75rem;color:#A3A3A3;font-weight:600">{wt_label} · {cargo}</div>
     </div>
   </div>
   <div class="lw-dist-pill">{distance:,.0f} km</div>
@@ -720,12 +771,12 @@ else:
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
         <div>
           <div style="font-size:0.72rem;font-weight:800;color:{ORANGE};text-transform:uppercase;letter-spacing:0.6px">🔔 New Load Request Nearby</div>
-          <div style="font-size:1.15rem;font-weight:800;color:{BLACK};margin-top:2px">{pickup} → {dropoff} ({distance:,.0f} km)</div>
-          <div style="font-size:0.82rem;color:#4B5563">{VEHICLE_META[vehicle]['icon']} {vehicle} · {wt_label} · {cargo}</div>
+          <div style="font-size:1.15rem;font-weight:800;color:#FFFFFF;margin-top:2px">{pickup} → {dropoff} ({distance:,.0f} km)</div>
+          <div style="font-size:0.82rem;color:#D4D4D4">{VEHICLE_META[vehicle]['icon']} {vehicle} · {wt_label} · {cargo}</div>
         </div>
         <div style="text-align:right">
-          <div style="font-size:0.7rem;color:#6B7280;font-weight:700">CUSTOMER OFFER</div>
-          <div style="font-size:1.7rem;font-weight:900;color:{BLACK}">PKR {cust_offer:,.0f}</div>
+          <div style="font-size:0.7rem;color:{ORANGE};font-weight:800">CUSTOMER OFFER</div>
+          <div style="font-size:1.75rem;font-weight:900;color:#FFFFFF">PKR {cust_offer:,.0f}</div>
           <span class="lw-pill" style="background:{bg};color:{col}">{lbl} ({ddiff:+.1f}% vs AI Fair)</span>
         </div>
       </div>
